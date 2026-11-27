@@ -1,5 +1,7 @@
 # vox-monochrome-collage-video
 
+**English** | [简体中文](README.zh-CN.md)
+
 An agent skill for making vertical (1080×1920, 30fps) Vox-style black-and-white archival paper-collage documentary videos with HyperFrames + GSAP. It works for any topic: biography, tech/AI history, science, architecture, cinema, business.
 
 Works with Claude Code, Codex, and other agents that load `SKILL.md` skills.
@@ -46,9 +48,9 @@ The paper texture and the file names in `SFX_FILES` are not checked; add them yo
 ## Contents
 
 - `SKILL.md` — the full playbook: visual system, typography, pacing, B-roll sourcing (Wikimedia Commons), motion, audio mix and delivery checks.
+- `scripts/check_env.sh` — environment and dependency check.
 - `scripts/build_vox_fonts.py` — subsets fonts to the glyphs used and condenses CJK glyphs to 70% width.
 - `scripts/audit_sfx_cues.py` — extracts global timestamps of title pops and scene cuts from a HyperFrames project.
-- `scripts/check_env.sh` — environment and dependency check.
 - `scripts/add_sfx_template.py` — mixes SFX onto the base mix at those timestamps and checks loudness.
 
 B-roll pulled from Wikimedia Commons carries its own license (CC BY / CC0 etc.); credit it in your published video as required.
