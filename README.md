@@ -22,11 +22,33 @@ Then ask your agent: "用 vox-monochrome-collage-video 做一个关于 X 的竖�
 | SFX library | Your own. Set `$VOX_SFX_DIR` and fill `SFX_FILES` in `scripts/add_sfx_template.py` |
 | Paper texture | Your own ribbed paper image, `tex_ribbed_paper.jpg` |
 
+## Check your environment
+
+Run this before the first project, and again after installing anything:
+
+```bash
+bash ~/.claude/skills/vox-monochrome-collage-video/scripts/check_env.sh
+```
+
+It checks every item below and prints a fix for anything missing. The exit code is the number of missing required items, so `0` means ready.
+
+| Check | Passes when |
+|---|---|
+| Tools | `hyperframes`, `ffmpeg`, `ffprobe`, `uv`, `python3` are on `PATH` |
+| Python | version 3.10 or newer |
+| ffmpeg features | encoders `libx264`, `libmp3lame`; filters `ebur128`, `silencedetect`, `subtitles` (the last needs an ffmpeg built with libass) |
+| Python packages | `numpy` importable; `uv` can provide `fonttools` + `brotli` |
+| Fonts | the four font files exist in `~/Library/Fonts` or `$VOX_FONT_DIR` |
+| SFX library | `$VOX_SFX_DIR` points to an existing folder (only a warning if unset) |
+
+The paper texture and the file names in `SFX_FILES` are not checked; add them yourself.
+
 ## Contents
 
 - `SKILL.md` — the full playbook: visual system, typography, pacing, B-roll sourcing (Wikimedia Commons), motion, audio mix and delivery checks.
 - `scripts/build_vox_fonts.py` — subsets fonts to the glyphs used and condenses CJK glyphs to 70% width.
 - `scripts/audit_sfx_cues.py` — extracts global timestamps of title pops and scene cuts from a HyperFrames project.
+- `scripts/check_env.sh` — environment and dependency check.
 - `scripts/add_sfx_template.py` — mixes SFX onto the base mix at those timestamps and checks loudness.
 
 B-roll pulled from Wikimedia Commons carries its own license (CC BY / CC0 etc.); credit it in your published video as required.

@@ -7,6 +7,8 @@ description: End-to-end, topic-agnostic production workflow for vertical 9:16 (1
 
 A repeatable, cross-agent (Claude Code / Codex / Antigravity) production workflow for building full-screen vertical (`1080×1920`, `30fps`) monochrome paper-collage documentary videos with HyperFrames + GSAP — adaptable to **any subject matter**.
 
+**Before the first step of a project**, run `bash scripts/check_env.sh` from this skill's folder. If it exits non-zero, show the user the missing items and their fixes, and do not start rendering until they are resolved.
+
 ## 0. Topic Adaptation Blueprint & Asset Priority Hierarchy
 
 **Asset Priority Iron Rule (Applies to the Entire Film)**:
