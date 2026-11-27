@@ -4,6 +4,10 @@
 
 一个 agent skill，用 HyperFrames + GSAP 制作竖屏（1080×1920，30fps）Vox 风格的黑白档案纸张拼贴纪录片。题材不限：人物传记、科技 / AI 史、科学、建筑、电影、商业。
 
+![用这个 skill 制作的两部短片截帧](assets/preview.jpg)
+
+*用这个 skill 制作的两部短片截帧：《贝多芬》人物传记，以及讲《2001 太空漫游》实拍特效的《零特效的太空》。*
+
 适用于 Claude Code、Codex，以及其他能加载 `SKILL.md` 格式 skill 的 agent。
 
 ## 安装

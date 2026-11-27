@@ -4,6 +4,10 @@
 
 An agent skill for making vertical (1080×1920, 30fps) Vox-style black-and-white archival paper-collage documentary videos with HyperFrames + GSAP. It works for any topic: biography, tech/AI history, science, architecture, cinema, business.
 
+![Frames from two films made with this skill](assets/preview.jpg)
+
+*Frames from two films made with this skill: a Beethoven biography and a piece on the practical effects of 2001: A Space Odyssey.*
+
 Works with Claude Code, Codex, and other agents that load `SKILL.md` skills.
 
 ## Install
