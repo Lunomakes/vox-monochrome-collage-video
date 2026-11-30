@@ -85,10 +85,10 @@
 .q-line + .q-line { margin-top: 0.25em; }
 .q-line { text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; color: var(--ink); text-shadow: 0 3px 12px rgba(0,0,0,0.16), 0 0 16px rgba(255,255,255,0.50); }
 
-.stat-title { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-family: "VoxSerif", serif; font-size: 64px; font-weight: 900; line-height: 1; color: var(--ink); }
+.stat-title { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-family: var(--head); font-size: 64px; font-weight: 900; line-height: 1; color: var(--ink); }
 .stat-card { position: absolute; width: 460px; height: 300px; box-sizing: border-box; border: 2px solid #111; background: rgba(242,240,235,0.55); padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); }
 .stat-card.hot { background: var(--yellow); color: #0e0e0e; box-shadow: 0 12px 26px rgba(0,0,0,0.35); }
-.stat-label { font-family: "VoxSerif", serif; font-size: 32px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.stat-label { font-family: var(--head); font-size: 32px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .stat-num { font-family: var(--head); font-weight: 700; line-height: 1; white-space: nowrap; }
 .stat-num .u { font-size: 0.375em; margin-left: 0.25em; }
 .bar-title { position: absolute; left: 0; right: 0; text-align: center; font-size: 36px; font-weight: 700; color: #fff; }

@@ -282,6 +282,7 @@ def main(project):
     write_json(previous, {"duration": duration, "vo": VOICE_PATH, "scenes": entries,
                           "beats": sorted(beats, key=lambda beat: beat["time"])})
     subprocess.run([str(SKILL / "scripts/build_vox_fonts.py"), str(project)], check=True)
+    subprocess.run([str(SKILL / "scripts/check_typography.py"), str(project)], check=True)
     print(f"时间线已生成：{len(scenes)} 场，{len(cue_list)} 条字幕，{duration:.3f}s")
 
 

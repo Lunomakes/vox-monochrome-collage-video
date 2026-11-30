@@ -19,6 +19,15 @@ description: Make a vertical 9:16 (1080x1920, 30fps) Vox-style monochrome archiv
 | `template/` | 工程模板，由 `scripts/new_vox.sh` 复制，不要直接改 |
 | [examples/apollo11/](examples/apollo11/README.md) | 46 秒示范片的完整源文件，可从头复现 |
 
+## 硬性规则
+
+以下规则不能改。字体或字形缺失时，浏览器会静默换成系统字体，肉眼不一定看得出来，所以由 `scripts/check_typography.py` 把关。`build_timeline.py` 和 `render.sh` 都会自动运行它，不通过就停止。
+
+1. **标题用思源宋体，横向压到 70%**。`build_vox_fonts.py` 按工程里实际用到的字生成子集 `VoxSerif`，并改写字形本身的宽度，不能用 CSS 的 `transform` 或 `font-stretch` 代替。封面也一样。改了任何画面文字，都要重建字体：重跑 `build_timeline.py`。
+2. **阿拉伯数字用寒蝉德黑体（ChillDIN）**。标题类文字一律写 `font-family: var(--head)`（即 `"ChillDIN", "VoxSerif", serif`），ChillDIN 必须排在第一位。它只覆盖数字和 `% + , - . / :`，年份、金额、百分比会自动用 DIN 字形。
+3. **字幕用阿里妈妈数黑体**，样式取 `vox.css` 的 `.cap`：`64px`、白字、`10px` 黑描边配 `paint-order: stroke fill`（视觉上为 5px 外描边）、`0 2px 0` 黑色投影，`top: 1472px`（墨迹约在 `y 1485–1544`）。单行居中，每条 5–13 字，不带标点，由 `build_timeline.py` 从定稿原文切分。字幕在 HTML 里渲染，不用 ffmpeg 烧录。
+4. **只用脚本出片**。工程只能由 `new_vox.sh` 创建，画面和字幕只能由 `build_timeline.py` 生成，成片只能由 `render.sh` 渲染。不要直接渲染 `template/`，不要手写 composition，也不要绕过脚本直接跑 `hyperframes render`。`template/` 里没有字体，直接渲染就会退回系统字体。
+
 ## 流程
 
 1. **环境**。首次使用时运行 `scripts/setup.sh`。它会逐项询问后再安装依赖和免费字体。

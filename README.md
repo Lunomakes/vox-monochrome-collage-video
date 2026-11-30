@@ -32,7 +32,7 @@ Then ask your agent: "用 vox-monochrome-collage-video 做一个关于 X 的竖�
 2. **Storyboard approval**: the agent writes `STORYBOARD.md` (narration, template, keyword and asset source per scene) and stops for your approval.
 3. **Assets**: real archives first (e.g. Wikimedia Commons), graded to one silver-gelatin look, matted, with credits recorded.
 4. **Build**: `build_timeline.py` transcribes the voiceover to per-character timestamps, cuts scenes and generates captions (rendered in HTML, no libass needed); `mix_audio.py` adds SFX, ducks the BGM and checks loudness.
-5. **Render**: `render.sh` outputs the film, a web version, and portrait and landscape covers.
+5. **Render**: `render.sh` first enforces the typography rules (Source Han Serif condensed to 70%, digits in ChillDIN, caption style and line breaks) and stops if any fails; then it outputs the film, a web version, and portrait and landscape covers.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Then ask your agent: "用 vox-monochrome-collage-video 做一个关于 X 的竖�
 | `SKILL.md` | Agent entry point: workflow and rules |
 | `references/` | Commands (`pipeline.md`), specs for the 11 scene templates (`scenes.md`, previews in `previews/`), style, assets, storyboard sheet |
 | `template/` | HyperFrames project template: 11 scenes plus captions, grain and cover |
-| `scripts/` | `setup.sh`, `new_vox.sh` (new project), `build_timeline.py`, `mix_audio.py`, `render.sh`, `fetch_commons.py`, `grade_assets.py`, `build_vox_fonts.py`, … |
+| `scripts/` | `setup.sh`, `new_vox.sh` (new project), `build_timeline.py`, `mix_audio.py`, `render.sh`, `check_typography.py` (typography gate), `fetch_commons.py`, `grade_assets.py`, `build_vox_fonts.py`, … |
 | `assets/sfx/` | 7 CC0 sound effects, leading silence trimmed |
 | `assets/font-licenses/` | OFL notices shipped with font subsets (fonts themselves are downloaded by `setup.sh`, not bundled) |
 | `examples/apollo11/` | Full sources of the example film |

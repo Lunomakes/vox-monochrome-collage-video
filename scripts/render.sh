@@ -38,6 +38,7 @@ fi
 
 "$skill_dir/scripts/check_asset_coverage.py" "$project"
 "$skill_dir/scripts/build_vox_fonts.py" "$project"
+"$skill_dir/scripts/check_typography.py" "$project"
 "${hf[@]}" check "$project"
 mkdir -p "$delivery"
 stage="$(mktemp -d "$delivery/.vox-render.XXXXXXXX")"

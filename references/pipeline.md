@@ -29,7 +29,7 @@ scripts/mix_audio.py "$PWD/我的视频"
 scripts/render.sh "$PWD/我的视频"
 ```
 
-`build_timeline.py` 写入 `timeline.json`、`captions.srt`、`captions.json`、`index.html` 和场景文件。修改文案或配音后，从这一步重跑。skill 更新后，对已有项目再运行一次 `scripts/new_vox.sh <项目>`，只会刷新模板，不会改动 `script.json` 和素材。替换背景音乐时，从混音重跑。字体在渲染前自动重做，思源宋体与寒蝉德黑体的子集保留 OFL 声明，阿里妈妈数黑体使用发布者提供的原始 OTF。
+`build_timeline.py` 写入 `timeline.json`、`captions.srt`、`captions.json`、`index.html` 和场景文件。修改文案或配音后，从这一步重跑。skill 更新后，对已有项目再运行一次 `scripts/new_vox.sh <项目>`，只会刷新模板，不会改动 `script.json` 和素材。替换背景音乐时，从混音重跑。字体在渲染前自动重做，随后 `check_typography.py` 检查排版硬性规则（思源宋体 70%、数字 ChillDIN、字幕样式与切分、改字后漏建的字形），不通过就停止，按提示修正后重跑。思源宋体与寒蝉德黑体的子集保留 OFL 声明，阿里妈妈数黑体使用发布者提供的原始 OTF。
 
 ## 背景音乐
 
