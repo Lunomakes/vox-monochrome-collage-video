@@ -102,7 +102,7 @@
 
 ### 09 `data_compare` 数据对比
 - 来源：2001「1968 年造价 $52万→$75万 / 折合今日 $600万+」、贝多芬「皇室莅临惯例 3 次 / 贝多芬《第九》首演 5 次」。
-- 构图（`variant: cards`）：纸面。标题 `VoxSerif` 900 `64px` 墨色居中，顶边 `y 300`。两张卡并排，各 `460×300`，`x 64` 与 `x 556`，顶边 `y 420`；标签 `VoxSerif` 700 `32px`，数字 `ChillDIN 128px`、单位 `48px`。`accent` 卡整张填 `#FDDE2C`、字 `#0e0e0e`；其余卡细黑框。数字过长时整体自动缩小，保证不溢出卡片。
+- 构图（`variant: cards`）：纸面。标题 `var(--head)`（数字走 ChillDIN，其余 VoxSerif）900 `64px` 墨色居中，顶边 `y 300`。两张卡并排，各 `460×300`，`x 64` 与 `x 556`，顶边 `y 420`；标签 `var(--head)` 700 `32px`，数字 `ChillDIN 128px`、单位 `48px`。`accent` 卡整张填 `#FDDE2C`、字 `#0e0e0e`；其余卡细黑框。数字过长时整体自动缩小，保证不溢出卡片。
 - `photo`（可选）：不写 `box` 时水平居中、宽 `840`、顶边 `y 800`、底边不超过 `y 1380`，高度按图片比例，超出则 `cover` 裁切；写 `box: {x,y,w,h}` 则按所写位置。
 - 构图（`variant: bars`）：暗场（背景压暗到 `brightness .35`），顶部标题 `36px`，两条横向条形图宽 `920`、高 `14`，标签 `32px` 在条上方左侧，数值在右侧 `ChillDIN 52px`，对比项为黄色。
 - CONFIG：`variant`、`surface`、`title`、`photo`、`items[]`（`label`、`from`、`to`、`decimals`、`unit`、`accent`、`at`）。
@@ -123,7 +123,7 @@
 
 ### 全片层
 
-- **`captions`**：在 HTML 里渲染字幕，不依赖 libass。`AlimamaShuHeiTi-Bold 64px`，白字，`-webkit-text-stroke` 外描边效果用 `paint-order: stroke` + `stroke 10px #000`（视觉上等于 Outline 5），投影 `0 2px 0 #000`；单行居中，中心 `y 1512`；每条 5–13 字、无标点。数据来自流水线生成的 `captions.json`（`[{start,end,text}]`），同时导出 `.srt`。
+- **`captions`**：在 HTML 里渲染字幕，不依赖 libass。`AlimamaShuHeiTi-Bold 64px`，白字，`-webkit-text-stroke` 外描边效果用 `paint-order: stroke fill` + `stroke 10px #000`（视觉上等于 Outline 5），投影 `0 2px 0 #000`；单行居中，中心 `y 1512`；每条 5–13 字、无标点。数据来自流水线生成的 `captions.json`（`[{start,end,text}]`），同时导出 `.srt`。
 - **`grain_overlay`**：`compositions/grain_overlay.html` 与 `grain_0..5.png`，`z 20`。
 - **`cover`**：`1080×1440` 与 `1440×1080` 两张，用 05 的字压人物构图：照片背景 + `VoxSerif` 900 `220px` 两行标题 + 人物抠像压住标题下沿，关键字黄色。用 HyperFrames 截单帧导出 PNG。
 

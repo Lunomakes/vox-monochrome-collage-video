@@ -1,6 +1,6 @@
 ---
 name: vox-monochrome-collage-video
-description: Make a vertical 9:16 (1080x1920, 30fps) Vox-style monochrome archival paper-collage documentary video on any topic (biography, tech history, science, architecture, cinema, business) from the user's own voiceover, using 11 ready-made HyperFrames scene templates, automatic transcription-based timing and captions, a bundled CC0 SFX pack, BGM ducking and one-command render with covers. macOS only. Storyboard-first: drafts a scene table for user approval before sourcing assets. Use when the user asks for a Vox 风格 / Vox 黑白拼贴 / 黑白档案拼贴 / 纸张拼贴纪录片 / 竖屏人物或历史解读视频, or picks the Vox monochrome collage style from a video style library.
+description: Make a vertical 9:16 (1080x1920, 30fps) Vox-style monochrome archival paper-collage documentary video on any topic (biography, tech history, science, architecture, cinema, business) from the user's own voiceover audio (required: if the user gives only a script, ask for the voiceover file and stop; never fake timing or build scenes without it), using 11 ready-made HyperFrames scene templates, automatic transcription-based timing and captions, a bundled CC0 SFX pack, BGM ducking and one-command render with covers. macOS only. Storyboard-first: drafts a scene table for user approval before sourcing assets. Use when the user asks for a Vox 风格 / Vox 黑白拼贴 / 黑白档案拼贴 / 纸张拼贴纪录片 / 竖屏人物或历史解读视频, or picks the Vox monochrome collage style from a video style library.
 ---
 
 # Vox 黑白档案拼贴视频
@@ -21,7 +21,9 @@ description: Make a vertical 9:16 (1080x1920, 30fps) Vox-style monochrome archiv
 
 ## 硬性规则
 
-以下规则不能改。字体或字形缺失时，浏览器会静默换成系统字体，肉眼不一定看得出来，所以由 `scripts/check_typography.py` 把关。`build_timeline.py` 和 `render.sh` 都会自动运行它，不通过就停止。
+0. **没有配音文件就停下**。用户只给了选题或文案时，可以先把文案定稿，然后必须停下来要配音，不要建场景、不要估时间出片、不要自己合成语音。回复用户时说清楚三件事：需要一段读完整篇定稿的音频（`wav`、`m4a` 或 `mp3`，单人朗读，不带背景音乐）；可以自己录，也可以用任何配音工具生成；收到后会先给分镜确认。整条流水线的时间、字幕和字体都从配音和脚本生成，绕过它做出来的片子一定不合规。
+
+以下排版规则也不能改。字体或字形缺失时，浏览器会静默换成系统字体，肉眼不一定看得出来，所以由 `scripts/check_typography.py` 把关。`build_timeline.py` 和 `render.sh` 都会自动运行它，不通过就停止。
 
 1. **标题用思源宋体，横向压到 70%**。`build_vox_fonts.py` 按工程里实际用到的字生成子集 `VoxSerif`，并改写字形本身的宽度，不能用 CSS 的 `transform` 或 `font-stretch` 代替。封面也一样。改了任何画面文字，都要重建字体：重跑 `build_timeline.py`。
 2. **阿拉伯数字用寒蝉德黑体（ChillDIN）**。标题类文字一律写 `font-family: var(--head)`（即 `"ChillDIN", "VoxSerif", serif`），ChillDIN 必须排在第一位。它只覆盖数字和 `% + , - . / :`，年份、金额、百分比会自动用 DIN 字形。

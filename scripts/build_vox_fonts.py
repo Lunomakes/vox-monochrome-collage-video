@@ -59,6 +59,20 @@ def collect_text(files):
     return "".join(sorted(set("".join(chunks)) | set(extra)))
 
 
+def headline_sources(project):
+    """Files whose text renders in VoxSerif; captions use AlimamaSub and are excluded."""
+    pages = [p for p in sorted((project / "compositions").glob("*.html")) if p.stem != "captions"]
+    covers = sorted((project / ".vox/covers").glob("*/index.html"))
+    svgs = []
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        if CONFIG.search(html):
+            svg = read_config(html).get("svg")
+            if isinstance(svg, str) and (project / svg).is_file():
+                svgs.append(project / svg)
+    return [project / "index.html", *pages, *covers, *sorted(set(svgs))]
+
+
 def required_font(name):
     path = find_font(name)
     if not path:
@@ -114,9 +128,8 @@ def rename_family(font, family, weight=None):
 
 def main(project):
     out = project / "assets/fonts"
-    files = [project / "index.html", *sorted((project / "compositions").glob("*.html"))]
     out.mkdir(parents=True, exist_ok=True)
-    text = collect_text(files)
+    text = collect_text(headline_sources(project))
     print(f"Total unique glyphs across project: {len(text)}")
 
     for key, fname in [("bold", "SourceHanSerifSC-Bold.otf"), ("heavy", "SourceHanSerifSC-Heavy.otf")]:
