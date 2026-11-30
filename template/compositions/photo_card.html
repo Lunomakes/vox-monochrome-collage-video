@@ -1,0 +1,61 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5.5,
+      surface: "paper",
+      bg: "assets/img/bg_pad.jpg",
+      cards: [
+        { img: "assets/img/photo_armstrong.jpg", caption: "指令长", at: 0.3 },
+        { img: "assets/img/photo_crew.jpg", caption: "阿波罗 11 号乘组", at: 1.6 },
+      ],
+      tags: [
+        { text: "阿姆斯特朗", style: "yellow", card: 0, place: "right", at: 0.3 },
+        { text: "1969", style: "black", card: 1, place: "corner", at: 1.6 },
+      ],
+    };
+
+    const stage = document.querySelector('[data-composition-id="photo_card"] .stage');
+    const paper = CONFIG.surface === "paper";
+    stage.classList.add(paper ? "is-paper" : "is-dark");
+    if (paper) VOX.mountPaper(stage);
+    else {
+      VOX.mountMedia(stage, CONFIG.bg, { id: "photo_card-bg" });
+      VOX.el("div", "layer scrim-title", null, stage);
+    }
+    const AUTO_BOXES = {
+      1: [{ x: 120, y: 320, w: 840, h: 1000, rot: -1.5 }],
+      2: [{ x: 64, y: 290, w: 620, h: 760, rot: -3 }, { x: 400, y: 880, w: 600, h: 470, rot: 2.5 }],
+    }[CONFIG.cards.length] ?? [];
+    CONFIG.cards.forEach((c, i) => (c.box ??= AUTO_BOXES[i]));
+    const cards = CONFIG.cards.map((c) => {
+      const card = VOX.el("div", "card", `<img src="${c.img}" alt="" />${c.caption ? `<div class="card-cap" data-layout-allow-overflow>${c.caption}</div>` : ""}`, stage);
+      Object.assign(card.style, { left: `${c.box.x}px`, top: `${c.box.y}px`, width: `${c.box.w}px`, height: `${c.box.h}px` });
+      VOX.allowEdge(card);
+      gsap.set(card, { rotation: c.box.rot ?? 0 });
+      return card;
+    });
+    const pins = CONFIG.tags.map((t) => {
+      const b = CONFIG.cards[t.card].box;
+      const pin = VOX.mountBadges(stage, [t], "tag-pin");
+      const tagW = VOX.textWidth(t.text, 64) + 40;
+      const beside = t.place === "right" && b.x + b.w + 16 + tagW <= 1024;
+      const [left, top] = beside ? [b.x + b.w + 16, b.y + 36] : t.place === "right" ? [b.x + b.w - tagW - 18, b.y + 18] : [b.x - 18, b.y + b.h - 100];
+      VOX.allowEdge(pin);
+      Object.assign(pin.style, { left: `${left}px`, top: `${top}px` });
+      return pin;
+    });
+
+    const tl = gsap.timeline({ paused: true });
+    CONFIG.cards.forEach((c, i) => {
+      VOX.riseIn(tl, cards[i], c.at);
+      VOX.drift(tl, cards[i], c.at + 0.42, { dur: CONFIG.dur - c.at - 0.42, to: 1.03 });
+    });
+    CONFIG.tags.forEach((t, i) => VOX.playBadges(tl, pins[i], [{ ...t, at: t.at + 0.14 }]));
+    window.__timelines["photo_card"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="photo_card" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

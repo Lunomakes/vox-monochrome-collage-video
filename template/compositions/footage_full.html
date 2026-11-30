@@ -1,0 +1,38 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5,
+      video: "assets/video/footage_full.mp4",
+      trim: 0,
+      titleStyle: "plate",
+      seriousLook: true,
+      swap: false,
+      lines: [
+        { text: "月面在逼近", accent: "逼近", at: 0.3 },
+        { text: "燃料所剩无几", accent: "无几", at: 2.6 },
+      ],
+    };
+
+    const stage = document.querySelector('[data-composition-id="footage_full"] .stage');
+    stage.classList.add("is-dark");
+    const plate = VOX.mountMedia(stage, CONFIG.video, { id: "footage_full-video", trim: CONFIG.trim });
+    VOX.el("div", "layer scrim-top", null, stage);
+    if (CONFIG.seriousLook) {
+      VOX.el("div", "serious", '<div class="vig"></div><img class="grid" src="assets/vox/fx_grid_1080x1920.png" alt="" />', stage);
+    }
+    const badge = CONFIG.titleStyle === "badge";
+    const rows = CONFIG.lines.map((line, i) => ({ style: i === 0 ? "yellow" : "black", ...line }));
+    const box = badge ? VOX.mountBadges(stage, rows) : VOX.mountTitle(stage, CONFIG.lines, { swap: CONFIG.swap });
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, plate, 0, { dur: CONFIG.dur, to: 1.05 });
+    if (badge) VOX.playBadges(tl, box, rows);
+    else VOX.playTitle(tl, box, CONFIG.lines, { swap: CONFIG.swap });
+    window.__timelines["footage_full"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="footage_full" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

@@ -1,0 +1,32 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5,
+      bg: "assets/img/bg_mission_control.jpg",
+      surface: "dark",
+      align: "center",
+      swap: true,
+      lines: [
+        { text: "人类登月", accent: "登月", at: 0.3 },
+        { text: "只花了八天", accent: "八天", at: 2.7 },
+      ],
+    };
+
+    const stage = document.querySelector('[data-composition-id="title_plate"] .stage');
+    const paper = CONFIG.surface === "paper";
+    stage.classList.add(paper ? "is-paper" : "is-dark");
+    const plate = paper ? VOX.mountPaper(stage) : VOX.mountMedia(stage, CONFIG.bg, { id: "title_plate-bg" });
+    if (!paper) VOX.el("div", "layer scrim-title", null, stage);
+    const box = VOX.mountTitle(stage, CONFIG.lines, { align: CONFIG.align, swap: CONFIG.swap, paper });
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, plate, 0, { dur: CONFIG.dur, to: 1.07, x: -14, y: -10 });
+    VOX.playTitle(tl, box, CONFIG.lines, { swap: CONFIG.swap });
+    window.__timelines["title_plate"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="title_plate" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

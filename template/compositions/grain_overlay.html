@@ -1,0 +1,25 @@
+<template>
+  <script>
+    const CONFIG = { total: 58.5 };
+
+    const frames = gsap.utils.toArray('[data-composition-id="grain_overlay"] .grain');
+    const tl = gsap.timeline({ paused: true });
+    const step = 0.1;
+    for (let i = 0; i * step < CONFIG.total; i++) {
+      if (i > 0) tl.set(frames[(i + frames.length - 1) % frames.length], { opacity: 0 }, i * step);
+      tl.set(frames[i % frames.length], { opacity: 0.6 }, i * step);
+    }
+    window.__timelines["grain_overlay"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }</style>
+  <div id="root" data-composition-id="grain_overlay" data-width="1080" data-height="1920">
+    <img id="grain-0" class="grain" src="assets/vox/grain_0.png" alt="" />
+    <img id="grain-1" class="grain" src="assets/vox/grain_1.png" alt="" />
+    <img id="grain-2" class="grain" src="assets/vox/grain_2.png" alt="" />
+    <img id="grain-3" class="grain" src="assets/vox/grain_3.png" alt="" />
+    <img id="grain-4" class="grain" src="assets/vox/grain_4.png" alt="" />
+    <img id="grain-5" class="grain" src="assets/vox/grain_5.png" alt="" />
+    <div class="vignette"></div>
+  </div>
+</template>

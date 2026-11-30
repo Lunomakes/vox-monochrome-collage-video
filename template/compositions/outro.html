@@ -1,0 +1,46 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5.5,
+      surface: "paper",
+      bg: "assets/img/bg_earth_moon.jpg",
+      portrait: "assets/img/photo_armstrong.jpg",
+      lines: [
+        { text: "他迈出的一小步", accent: "一小步", at: 1.2 },
+        { text: "是全人类的一大步", accent: "一大步", at: 2.0 },
+      ],
+      name: "尼尔·阿姆斯特朗",
+      subtitle: "Neil Armstrong (1930–2012)",
+      nameAt: 3.0,
+    };
+
+    const stage = document.querySelector('[data-composition-id="outro"] .stage');
+    const paper = CONFIG.surface === "paper";
+    stage.classList.add(paper ? "is-paper" : "is-dark");
+    const ground = paper ? VOX.mountPaper(stage) : VOX.mountMedia(stage, CONFIG.bg, { id: "outro-bg", cls: "plate dim" });
+    const frame = paper ? VOX.el("div", "frame-portrait", `<img src="${CONFIG.portrait}" alt="" />`, stage) : null;
+    const lines = CONFIG.lines.map((l, i) => {
+      const node = VOX.el("div", "out-line", VOX.accented(l.text, l.accent, paper ? "mark" : "accent"), stage);
+      node.setAttribute("data-layout-allow-overflow", "");
+      node.style.fontSize = paper ? "52px" : "84px";
+      node.style.top = paper ? `${1090 + i * 64}px` : `${330 + i * 108}px`;
+      return node;
+    });
+    const sign = paper
+      ? VOX.el("div", "out-name", `<div class="nm">${CONFIG.name}</div><div class="rule"></div><div class="sub">${CONFIG.subtitle}</div>`, stage)
+      : VOX.el("div", "out-tribute", `<div class="rule"></div>${CONFIG.subtitle}`, stage);
+    if (paper) sign.style.top = "1250px";
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, ground, 0, { dur: CONFIG.dur, to: 1.05 });
+    if (frame) tl.fromTo(frame, { opacity: 0, filter: "blur(16px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "power2.out" }, 0);
+    CONFIG.lines.forEach((l, i) => VOX.rackFocus(tl, lines[i], l.at));
+    tl.fromTo(sign, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, CONFIG.nameAt);
+    window.__timelines["outro"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="outro" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

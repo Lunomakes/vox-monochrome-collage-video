@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 820">
+  <circle class="draw" cx="170" cy="430" r="90" />
+  <ellipse class="draw" cx="170" cy="430" rx="90" ry="30" />
+  <ellipse class="draw" cx="170" cy="430" rx="30" ry="90" />
+  <circle class="draw" cx="790" cy="430" r="36" />
+  <circle class="draw" cx="790" cy="430" r="120" />
+  <path class="draw" d="M 258 400 C 420 170 640 190 760 318" />
+  <path class="draw" d="M 800 548 C 650 700 400 700 258 470" />
+  <path class="draw" d="M 740 304 L 764 320 L 738 330" />
+  <line class="draw" x1="170" y1="770" x2="790" y2="770" />
+  <line class="draw" x1="170" y1="758" x2="170" y2="782" />
+  <line class="draw" x1="790" y1="758" x2="790" y2="782" />
+  <text x="480" y="746" text-anchor="middle" font-size="30" font-weight="700" fill="#161513" font-family="ChillDIN, VoxSerif, serif">384,400 公里</text>
+  <g id="orbiter">
+    <circle cx="910" cy="430" r="12" fill="#FDDE2C" stroke="#161513" stroke-width="3" />
+  </g>
+</svg>

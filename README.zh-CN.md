@@ -2,75 +2,69 @@
 
 [English](README.md) | **简体中文**
 
-一个 agent skill，用 HyperFrames + GSAP 制作竖屏（1080×1920，30fps）Vox 风格的黑白档案纸张拼贴纪录片。题材不限：人物传记、科技 / AI 史、科学、建筑、电影、商业。
+一个 agent skill，用 HyperFrames 制作竖屏（1080×1920，30fps）Vox 风格的黑白档案纸张拼贴纪录片。题材不限：人物传记、科技史、科学、建筑、电影、商业。你提供配音，skill 负责分镜、素材、对齐、字幕、混音和出片。
 
-![用这个 skill 制作的两部短片截帧](assets/preview.jpg)
+![示范片《最后二十秒》的 12 个场景](examples/apollo11/preview/overview.jpg)
 
-*用这个 skill 制作的两部短片截帧：《贝多芬》人物传记，以及讲《2001 太空漫游》实拍特效的《零特效的太空》。*
+*示范片《最后二十秒》（阿波罗 11 号登月，46 秒）。源文件在 [`examples/apollo11/`](examples/apollo11/README.md)，可从头复现（配音用 macOS 自带语音在本机生成）。*
 
-适用于 Claude Code、Codex，以及其他能加载 `SKILL.md` 格式 skill 的 agent。
+![用早期版本制作的两部短片截帧](assets/preview.jpg)
+
+*用早期版本制作的两部短片：《贝多芬》人物传记、《零特效的太空：2001》。*
+
+适用于 Claude Code、Codex，以及其他能加载 `SKILL.md` 格式 skill 的 agent。**只支持 macOS。**
 
 ## 安装
 
 ```bash
 git clone https://github.com/Lunomakes/vox-monochrome-collage-video ~/.claude/skills/vox-monochrome-collage-video
 # Codex：改为克隆到 ~/.codex/skills/
+cd ~/.claude/skills/vox-monochrome-collage-video && scripts/setup.sh
 ```
+
+`setup.sh` 检查 Node.js 22+、ffmpeg、Python 3.10+、`uv`、whisper.cpp、HyperFrames 0.9.72 及其浏览器，并下载三款免费字体（思源宋体、寒蝉德黑体、阿里妈妈数黑体）到 `~/Library/Fonts`。每次安装前都会显示命令并询问；缺 Homebrew 时也会先问再装。首次转写会下载中文 Whisper 模型。
 
 然后对 agent 说：「用 vox-monochrome-collage-video 做一个关于 X 的竖屏视频」。
 
-## 工作流程
+## 流程
 
-1. **选题和文案定稿**。
-2. **分镜确认**：agent 先按 `templates/STORYBOARD_TEMPLATE.md` 写一份 `STORYBOARD.md`，列出每场的旁白、画面分层、屏幕大字和素材来源，然后停下等你确认。确认之前不会找素材，也不会写画面。
-3. **素材**：按"真实档案 → AI 生成 → 你提供"的顺序找图，统一调成银盐黑白风格并抠图。每个场景至少要有一层真实照片或影像，不会只用简笔画加文字凑数。
-4. **制作、检查、交付**：对齐配音，搭建画面，混入音效，检查素材覆盖率和 HyperFrames 报错，渲染出片。
+1. **选题和文案定稿**，然后提供配音。配音由你自带（自己录，或用任何工具生成），skill 不提供 TTS。
+2. **分镜确认**：agent 写 `STORYBOARD.md`，每场写明旁白、模板、关键词和素材来源，然后停下等你确认。
+3. **素材**：优先真实档案（Wikimedia Commons 等），统一调成银盐黑白并抠图，记录出处。
+4. **生成**：`build_timeline.py` 转写配音拿到逐字时间，自动切场、生成字幕（在 HTML 里渲染，不需要 libass）；`mix_audio.py` 混入音效、BGM 闪避并检查响度。
+5. **渲染**：`render.sh` 输出成片、网页版和竖横两张封面。
 
-## 依赖
+## 内容
 
-| 项目 | 说明 |
-|---|---|
-| HyperFrames CLI、ffmpeg、Python 3 + `uv` | 渲染、转码、字体子集化（`fonttools`、`brotli`）、素材调色抠图（`pillow`）、音效混音（`numpy`） |
-| 字体 | `SourceHanSerifSC-Bold/Heavy.otf`、`ChillDINGothicVF.ttf`、`AlimamaShuHeiTi-Bold.otf`，安装到 `~/Library/Fonts` 或 `$VOX_FONT_DIR`。仓库不附带字体，请自行确认各字体的授权 |
-| 音效库 | 自备。设置 `$VOX_SFX_DIR`，并在 `scripts/add_sfx_template.py` 的 `SFX_FILES` 里填好文件名 |
-| 图片素材 | 来自 Wikimedia Commons 等公有领域图库（`fetch_commons.py`），或用你手边的生图工具生成 |
+| 路径 | 内容 |
+| --- | --- |
+| `SKILL.md` | agent 入口：流程和禁止事项 |
+| `references/` | 命令（`pipeline.md`）、11 个场景模板规格（`scenes.md`，预览图在 `previews/`）、风格、素材、分镜表 |
+| `template/` | HyperFrames 工程模板：11 个场景 + 字幕、颗粒层、封面 |
+| `scripts/` | `setup.sh`、`new_vox.sh`（建工程）、`build_timeline.py`、`mix_audio.py`、`render.sh`、`fetch_commons.py`、`grade_assets.py`、`build_vox_fonts.py` 等 |
+| `assets/sfx/` | 7 个 CC0 音效，开头静音已裁掉 |
+| `assets/font-licenses/` | 字体子集附带的 OFL 声明（字体本身不在仓库里，由 `setup.sh` 下载） |
+| `examples/apollo11/` | 示范片完整源文件 |
+| `tests/` | 对齐与字幕切分测试 |
 
-## 环境检查
+个人默认值（交付目录、水印、自带音效库）放在仓库外的 `~/.config/vox-collage/config.env`，见 `references/pipeline.md`。
 
-第一次做项目前运行一次，之后每次装了新东西再运行一次：
+## 已知问题
 
-```bash
-bash ~/.claude/skills/vox-monochrome-collage-video/scripts/check_env.sh
-```
-
-脚本会逐项检查下表内容，缺什么就给出修复方法。退出码等于缺失的必需项数量，`0` 表示可以开工。
-
-| 检查项 | 通过条件 |
-|---|---|
-| 工具 | `hyperframes`、`ffmpeg`、`ffprobe`、`uv`、`python3` 都在 `PATH` 里 |
-| Python | 3.10 或更高 |
-| ffmpeg 功能 | 编码器 `libx264`、`libmp3lame`；滤镜 `ebur128`、`silencedetect`、`subtitles`（烧录字幕用，需要带 libass 编译的 ffmpeg） |
-| Python 包 | 能导入 `numpy`；`uv` 能提供 `fonttools` + `brotli` + `pillow` |
-| 字体 | 四个字体文件在 `~/Library/Fonts` 或 `$VOX_FONT_DIR` 里 |
-| 音效库 | `$VOX_SFX_DIR` 指向一个存在的文件夹（未设置只给警告） |
-
-`SFX_FILES` 里的文件名不在检查范围内，需要自己填。
-
-## 文件
-
-- `SKILL.md`：完整制作手册，包括分镜确认、素材流程、视觉系统、字体、节奏、B-roll 素材获取（Wikimedia Commons）、动效、混音和交付检查。
-- `scripts/check_env.sh`：环境与依赖检查。
-- `scripts/build_vox_fonts.py`：按实际用到的字生成字体子集，并把中文字形横向压缩到 70%。
-- `scripts/audit_sfx_cues.py`：从 HyperFrames 项目里提取标题弹出和转场的全局时间点。
-- `scripts/add_sfx_template.py`：在这些时间点把音效混入底轨，并检查响度。
-- `scripts/fetch_commons.py`：搜索并下载 Wikimedia Commons 的公有领域图片，自动记录署名和授权。
-- `scripts/grade_assets.py`：把照片调成银盐黑白背景，或把绿幕素材抠成透明 PNG 并检查四角。
-- `scripts/check_asset_coverage.py`：渲染前检查每个场景都有真实照片或影像。
-- `templates/`：分镜确认表模板、颗粒层模板。
-- `assets/`：条纹纸贴图、6 帧胶片颗粒、网格叠层，直接拷进项目即可用。
-
-从 Wikimedia Commons 获取的图片和 B-roll 各有自己的授权（CC BY / CC0 等），发布视频时请按要求署名。
+- 只在作者自己的 Mac 上跑通过，**还没在全新机器上测过安装**。
+- 示范片 `hyperframes check` 有 3 条 `line_unread` 警告（文字停留时间偏短：「着陆区航拍」1.23s、「二十多秒」0.80s、「APOLLO 11 · 1969」1.23s），没有错误。
+- 示范片第 6 场用的是 NASA 飞行指挥 Donald R. Puddy 的照片，没有核实是否摄于登月当天；抠像耳边有一处淡污点。
+- 分镜阶段还没有单独的转写命令，时间先粗估，精确切点在生成阶段自动对齐。
 
 ## 许可证
 
-[CC BY 4.0](LICENSE) © Lunomakes
+代码和文档：[CC BY 4.0](LICENSE) © Lunomakes。以下随仓库分发的素材各有自己的许可，不受上述许可约束：
+
+| 素材 | 许可 |
+| --- | --- |
+| `assets/sfx/*.wav` | CC0 1.0，作者和出处见 [`assets/sfx/LICENSES.md`](assets/sfx/LICENSES.md) |
+| `examples/apollo11/assets/img/` | NASA，公有领域，逐张出处见 `assets/raw/credits.json` |
+| `examples/apollo11/assets/audio/bgm_deep_haze.mp3` | "Deep Haze" Kevin MacLeod (incompetech.com)，Licensed under Creative Commons: By Attribution 4.0，<https://creativecommons.org/licenses/by/4.0/> |
+| 字体（不随仓库分发） | 思源宋体、寒蝉德黑体：SIL OFL 1.1；阿里妈妈数黑体：免费商用 |
+
+用 Wikimedia Commons 等来源的图片做视频时，按各自许可在发布时署名。

@@ -1,0 +1,34 @@
+<template>
+  <script>
+    const CONFIG = {
+      size: "1080x1440",
+      bg: "assets/img/bg_launch.jpg",
+      cutout: "assets/img/cut_aldrin.png",
+      lines: [
+        { text: "登月", accent: "登月" },
+        { text: "八天", accent: "八天" },
+      ],
+    };
+
+    const [width, height] = CONFIG.size.split("x").map(Number);
+    const root = document.querySelector('[data-composition-id="cover"]');
+    root.dataset.width = width;
+    root.dataset.height = height;
+    const stage = root.querySelector(".stage");
+    stage.classList.add("is-dark");
+    const plate = VOX.mountMedia(stage, CONFIG.bg, { id: "cover-bg" });
+    Object.assign(plate.style, { width: `${width}px`, height: `${height}px` });
+    VOX.el("div", "layer scrim-title", null, stage);
+    const wide = width > height;
+    const box = VOX.mountTitle(stage, CONFIG.lines.map((l) => ({ ...l, size: 220 })), { align: wide ? "left" : "center" });
+    box.style.top = wide ? "170px" : `${Math.round(height * 0.27)}px`;
+    box.setAttribute("data-layout-allow-occlusion", "");
+    const person = VOX.mountMedia(stage, CONFIG.cutout, { cls: "cutout" });
+    Object.assign(person.style, wide ? { left: "800px", top: "260px", width: "560px" } : { left: "250px", top: "660px", width: "580px" });
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="cover" data-width="1080" data-height="1440" data-no-timeline>
+    <div class="stage"></div>
+  </div>
+</template>

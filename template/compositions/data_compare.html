@@ -1,0 +1,64 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5.5,
+      variant: "bars",
+      surface: "dark",
+      bg: "assets/img/bg_earth_moon.jpg",
+      title: "火箭有多高",
+      photo: { img: "assets/img/photo_crew.jpg" },
+      items: [
+        { label: "自由女神像（含底座）", from: 0, to: 93, decimals: 0, unit: " 米", accent: false, at: 0.5 },
+        { label: "土星五号", from: 0, to: 110.6, decimals: 1, unit: " 米", accent: true, at: 1.9 },
+      ],
+    };
+
+    const stage = document.querySelector('[data-composition-id="data_compare"] .stage');
+    const bars = CONFIG.variant === "bars";
+    const paper = CONFIG.surface === "paper";
+    stage.classList.add(paper ? "is-paper" : "is-dark");
+    const ground = paper ? VOX.mountPaper(stage) : VOX.mountMedia(stage, CONFIG.bg, { id: "data_compare-bg", cls: "plate dim" });
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, ground, 0, { dur: CONFIG.dur, to: 1.06 });
+
+    if (bars) {
+      const max = Math.max(...CONFIG.items.map((i) => i.to));
+      const title = VOX.allowEdge(VOX.el("div", "bar-title", CONFIG.title, stage));
+      title.style.top = "450px";
+      VOX.rackFocus(tl, title, 0.1);
+      CONFIG.items.forEach((item, i) => {
+        const row = VOX.el("div", `bar-row${item.accent ? " hot" : ""}`, `<div class="bar-label">${item.label}</div><div class="bar-val"></div><div class="bar-track"><div class="bar-fill"></div></div>`, stage);
+        VOX.allowEdge(row);
+        row.style.top = `${580 + i * 190}px`;
+        const opts = { from: item.from, to: item.to, decimals: item.decimals, suffix: item.unit, dur: 1.4 };
+        VOX.riseIn(tl, row, item.at);
+        VOX.countUp(tl, row.querySelector(".bar-val"), item.at, opts);
+        tl.fromTo(row.querySelector(".bar-fill"), { scaleX: item.from / max }, { scaleX: item.to / max, duration: opts.dur, ease: "power2.out" }, item.at);
+      });
+    } else {
+      VOX.rackFocus(tl, VOX.allowEdge(VOX.el("div", "stat-title", CONFIG.title, stage)), 0.1);
+      CONFIG.items.forEach((item, i) => {
+        const card = VOX.allowEdge(VOX.el("div", `stat-card${item.accent ? " hot" : ""}`, `<div class="stat-label">${item.label}</div><div class="stat-num"><span class="n"></span><span class="u">${(item.unit ?? "").trim()}</span></div>`, stage));
+        Object.assign(card.style, { left: `${64 + i * 492}px`, top: "420px" });
+        const final = Number(item.to.toFixed(item.decimals ?? 0)).toLocaleString("en-US", { minimumFractionDigits: item.decimals ?? 0 });
+        const em = VOX.textWidth(final, 1) + 0.375 * (VOX.textWidth((item.unit ?? "").trim(), 1) + 0.67);
+        card.querySelector(".stat-num").style.fontSize = `${Math.min(128, Math.floor(400 / em))}px`;
+        VOX.riseIn(tl, card, item.at);
+        VOX.countUp(tl, card.querySelector(".n"), item.at, { from: item.from, to: item.to, decimals: item.decimals });
+      });
+      if (CONFIG.photo) {
+        const { img, box } = CONFIG.photo;
+        const card = VOX.el("div", `card${box ? "" : " fit"}`, `<img src="${img}" alt="" />`, stage);
+        if (box) Object.assign(card.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+        else Object.assign(card.style, { left: "120px", top: "800px", width: "840px" });
+        VOX.riseIn(tl, card, CONFIG.items[0].at + 0.2);
+      }
+    }
+    window.__timelines["data_compare"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="data_compare" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

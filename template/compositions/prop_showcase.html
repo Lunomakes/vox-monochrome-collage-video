@@ -1,0 +1,41 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5,
+      surface: "paper",
+      props: [{ img: "assets/img/cut_columbia.png", box: { x: 150, y: 640, w: 780 }, at: 0.2 }],
+      lines: [{ text: "哥伦比亚号", accent: "哥伦比亚", size: 120, at: 0.6 }],
+      callout: { kind: "ellipse", line: 0, at: 2.4 },
+    };
+
+    const stage = document.querySelector('[data-composition-id="prop_showcase"] .stage');
+    const surface = { paper: "is-paper", wood: "is-wood", dark: "is-dark" }[CONFIG.surface];
+    stage.classList.add(surface);
+    const ground = CONFIG.surface === "paper" ? VOX.mountPaper(stage) : null;
+    const props = CONFIG.props.map((p) => {
+      const img = VOX.mountMedia(stage, p.img, { cls: "cutout shadow-ground" });
+      Object.assign(img.style, { left: `${p.box.x}px`, top: `${p.box.y}px`, width: `${p.box.w}px` });
+      return img;
+    });
+    const box = VOX.mountTitle(stage, CONFIG.lines, { paper: CONFIG.surface === "paper" });
+    box.style.top = "470px";
+    const target = CONFIG.lines[CONFIG.callout.line];
+    const size = target.size ?? VOX.titleSize([...target.text].length);
+    const stroke = VOX.mountCallout(stage, CONFIG.callout.kind, { cx: 540, cy: 470, w: VOX.textWidth(target.text, size), h: size });
+
+    const tl = gsap.timeline({ paused: true });
+    if (ground) VOX.drift(tl, ground, 0, { dur: CONFIG.dur, to: 1.05 });
+    CONFIG.props.forEach((p, i) => {
+      VOX.riseIn(tl, props[i], p.at);
+      VOX.drift(tl, props[i], p.at + 0.42, { dur: CONFIG.dur - p.at - 0.42, to: 1.05 });
+    });
+    VOX.playTitle(tl, box, CONFIG.lines);
+    VOX.drawStroke(tl, stroke, CONFIG.callout.at);
+    window.__timelines["prop_showcase"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="prop_showcase" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

@@ -1,0 +1,62 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 6,
+      title: "三天抵达月球",
+      svg: "assets/diagram_demo.svg",
+      strokes: { at: 0.7, stagger: 0.25 },
+      rotate: { id: "orbiter", cx: 790, cy: 430, from: -30, to: 330, start: 1.2, end: 5.8 },
+      labels: [
+        { text: "地球", x: 150, y: 560, to: { x: 170, y: 524 }, at: 2.4 },
+        { text: "月球", x: 770, y: 215, to: { x: 790, y: 392 }, at: 3.0 },
+        { text: "自由返回轨道", x: 390, y: 125, to: { x: 520, y: 205 }, at: 3.6 },
+      ],
+    };
+
+    const root = document.querySelector('[data-composition-id="diagram"]');
+    const stage = root.querySelector(".stage");
+    stage.classList.add("is-paper");
+    const ground = VOX.mountPaper(stage);
+    const title = VOX.el("div", "dg-title", CONFIG.title, stage);
+    const holder = VOX.el("div", null, null, stage);
+    const request = new XMLHttpRequest();
+    request.open("GET", CONFIG.svg, false);
+    request.send();
+    holder.innerHTML = request.responseText;
+    const svg = holder.querySelector("svg");
+    svg.classList.add("dg-svg");
+    const lead = VOX.el("svg", "dg-lead", null, stage);
+    lead.setAttribute("viewBox", "0 0 960 820");
+    const labels = CONFIG.labels.map((l) => {
+      const node = VOX.el("div", "dg-label", l.text, stage);
+      Object.assign(node.style, { left: `${60 + l.x}px`, top: `${520 + l.y}px` });
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", l.x + 20);
+      line.setAttribute("y1", l.y + 20);
+      line.setAttribute("x2", l.to.x);
+      line.setAttribute("y2", l.to.y);
+      lead.appendChild(line);
+      return { node, line };
+    });
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, ground, 0, { dur: CONFIG.dur, to: 1.05 });
+    VOX.rackFocus(tl, title, 0.2);
+    svg.querySelectorAll(".draw").forEach((stroke, i) => VOX.drawStroke(tl, stroke, CONFIG.strokes.at + i * CONFIG.strokes.stagger));
+    labels.forEach((l, i) => {
+      VOX.drawStroke(tl, l.line, CONFIG.labels[i].at);
+      VOX.riseIn(tl, l.node, CONFIG.labels[i].at + 0.3);
+    });
+    const orbiter = document.getElementById(CONFIG.rotate.id);
+    const spin = { deg: CONFIG.rotate.from };
+    const render = () => orbiter.setAttribute("transform", `rotate(${spin.deg} ${CONFIG.rotate.cx} ${CONFIG.rotate.cy})`);
+    render();
+    tl.fromTo(spin, { deg: CONFIG.rotate.from }, { deg: CONFIG.rotate.to, duration: CONFIG.rotate.end - CONFIG.rotate.start, ease: "none", onUpdate: render }, CONFIG.rotate.start);
+    window.__timelines["diagram"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="diagram" data-width="1080" data-height="1920" data-asset-exempt="chart">
+    <div class="stage"></div>
+  </div>
+</template>

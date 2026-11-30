@@ -114,4 +114,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except urllib.error.URLError as e:
+        sys.exit(f"连不上 Wikimedia Commons：{e.reason}。检查网络或代理后重试，或改用 assets.md 里的其他公有领域来源。")

@@ -1,0 +1,32 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5,
+      video: "assets/video/footage_square.mp4",
+      trim: 0,
+      tags: [
+        { text: "鹰号着陆", style: "yellow", at: 0.5 },
+        { text: "16 毫米胶片", style: "black", at: 1.8 },
+      ],
+    };
+
+    const stage = document.querySelector('[data-composition-id="footage_square"] .stage');
+    stage.classList.add("is-dark");
+    VOX.mountMedia(stage, CONFIG.video, { id: "footage_square-backdrop", cls: "backdrop", trim: CONFIG.trim });
+    const frame = VOX.el("div", "frame-sq", null, stage);
+    const footage = VOX.mountMedia(frame, CONFIG.video, { id: "footage_square-main", cls: "", trim: CONFIG.trim });
+    VOX.el("div", "hair", null, stage).style.top = "258px";
+    VOX.el("div", "hair", null, stage).style.top = "1340px";
+    const box = VOX.mountBadges(stage, CONFIG.tags, "badge-stack in-frame");
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, footage, 0, { dur: CONFIG.dur, to: 1.04 });
+    VOX.playBadges(tl, box, CONFIG.tags);
+    window.__timelines["footage_square"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="footage_square" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

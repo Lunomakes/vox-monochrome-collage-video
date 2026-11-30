@@ -1,35 +1,69 @@
-"""Build the 3-family subset web-font bundle for a Vox monochrome collage project:
-1. VoxSerif (Source Han Serif SC Bold 700 & Heavy 900) — CJK glyphs condensed to 70% horizontal width
-2. ChillDIN (ChillDINGothicVF.ttf) — crisp condensed DIN-style Arabic numerals & symbols for headings/data
-3. AlimamaSub (AlimamaShuHeiTi-Bold.otf) — bold geometric sans for lower-third spoken captions
-"""
-import os
-import re
+#!/usr/bin/env -S uv run --with fonttools --with brotli --with json5
+import shutil
+from html.parser import HTMLParser
 import sys
-from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools import subset
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.transformPen import TransformPen
 
 SCALE_X = 0.70
-FONT_DIR = Path(os.environ.get("VOX_FONT_DIR", Path.home() / "Library/Fonts"))
+from vox_common import CONFIG, SKILL, find_font, project_args, read_config
+
+
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hidden = None
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style"}:
+            self.hidden = tag
+
+    def handle_endtag(self, tag):
+        if self.hidden == tag:
+            self.hidden = None
+
+    def handle_data(self, text):
+        if self.hidden is None:
+            self.chunks.append(text)
+
+
+def config_strings(value):
+    if isinstance(value, dict):
+        value = value.values()
+    elif isinstance(value, str):
+        yield from visible_text(value)
+        return
+    elif not isinstance(value, list):
+        return
+    for item in value:
+        yield from config_strings(item)
+
+
+def visible_text(value):
+    parser = VisibleText()
+    parser.feed(value)
+    return parser.chunks
 
 
 def collect_text(files):
     chunks = []
-    for f in files:
-        raw = Path(f).read_text(encoding="utf-8")
-        if Path(f).name == "captions.html":
-            # Include all quoted caption strings inside <script>
-            chunks.append("".join(re.findall(r'"([^"]+)"', raw)))
-        else:
-            raw = re.sub(r"<(script|style)[\s\S]*?</\1>", "", raw)
-            raw = re.sub(r"<[^>]+>", "", raw)
-            chunks.append(raw)
-    text = "".join(chunks)
+    for path in files:
+        html = path.read_text(encoding="utf-8")
+        chunks.extend(visible_text(html))
+        if CONFIG.search(html):
+            chunks.extend(config_strings(read_config(html)))
     extra = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()–—-·，。！？《》“”：、"
-    return "".join(sorted(set(text) | set(extra)))
+    return "".join(sorted(set("".join(chunks)) | set(extra)))
+
+
+def required_font(name):
+    path = find_font(name)
+    if not path:
+        raise FileNotFoundError(f"缺少 {name}，请先运行 scripts/setup.sh")
+    return path
 
 
 def do_subset(font, text):
@@ -63,39 +97,67 @@ def condense_cjk(font, sx):
     return count
 
 
-def main(out_dir, files):
-    out = Path(out_dir)
+def rename_family(font, family, weight=None):
+    names = font["name"]
+    full = f"{family} {weight}" if weight else family
+    postscript = full.replace(" ", "-")
+    replacements = {1: family, 3: postscript, 4: full, 6: postscript, 16: family, 18: full, 21: family}
+    for record in names.names:
+        if record.nameID in replacements:
+            record.string = replacements[record.nameID]
+    if "CFF " in font:
+        cff = font["CFF "].cff
+        cff.fontNames = [postscript]
+        for top in cff.topDictIndex:
+            top.FullName, top.FamilyName = full, family
+
+
+def main(project):
+    out = project / "assets/fonts"
+    files = [project / "index.html", *sorted((project / "compositions").glob("*.html"))]
     out.mkdir(parents=True, exist_ok=True)
     text = collect_text(files)
     print(f"Total unique glyphs across project: {len(text)}")
 
-    # 1. Source Han Serif SC Bold & Heavy (70% horizontal condensation on CJK)
     for key, fname in [("bold", "SourceHanSerifSC-Bold.otf"), ("heavy", "SourceHanSerifSC-Heavy.otf")]:
-        f = TTFont(FONT_DIR / fname)
+        f = TTFont(required_font(fname))
         do_subset(f, text)
         n = condense_cjk(f, SCALE_X)
+        rename_family(f, "Vox Serif", key.title())
         f.flavor = "woff2"
         dst = out / f"vox-serif-{key}.woff2"
         f.save(dst)
         print(f"  {dst.name} ({dst.stat().st_size // 1024} KB, {n} CJK @ 70%)")
 
-    # 2. ChillDINGothic (寒蝉德黑体) for Arabic numerals & data symbols
     din_chars = "0123456789%+,-./:"
-    f_din = TTFont(FONT_DIR / "ChillDINGothicVF.ttf")
+    f_din = TTFont(required_font("ChillDINGothicVF.ttf"))
+    from fontTools.varLib.instancer import instantiateVariableFont
+    if "fvar" in f_din:
+        axes = {axis.axisTag: 700 if axis.axisTag == "wght" else axis.defaultValue
+                for axis in f_din["fvar"].axes}
+        instantiateVariableFont(f_din, axes, inplace=True)
     do_subset(f_din, din_chars)
+    rename_family(f_din, "Vox Numerals")
     f_din.flavor = "woff2"
     dst_din = out / "chill-din.woff2"
     f_din.save(dst_din)
     print(f"  {dst_din.name} ({dst_din.stat().st_size // 1024} KB, ChillDINGothic digits)")
 
-    # 3. AlimamaShuHeiTi-Bold (阿里妈妈数黑体) for lower-third spoken captions
-    f_ali = TTFont(FONT_DIR / "AlimamaShuHeiTi-Bold.otf")
-    do_subset(f_ali, text)
-    f_ali.flavor = "woff2"
-    dst_ali = out / "alimama-sub.woff2"
-    f_ali.save(dst_ali)
-    print(f"  {dst_ali.name} ({dst_ali.stat().st_size // 1024} KB, AlimamaShuHeiTi captions)")
+    # Alimama's license restricts conversion and subsetting.
+    subtitle_font = "AlimamaShuHeiTi-Bold.otf"
+    shutil.copyfile(required_font(subtitle_font), out / subtitle_font)
+    css = project / "assets/vox.css"
+    css.write_text(css.read_text().replace(
+        'fonts/alimama-sub.woff2") format("woff2")',
+        'fonts/AlimamaShuHeiTi-Bold.otf") format("opentype")',
+    ))
+    print(f"  {subtitle_font}（原始 OTF）")
+    for license_file in (SKILL / "assets/font-licenses").glob("*.txt"):
+        shutil.copyfile(license_file, out / license_file.name)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:])
+    try:
+        main(project_args("从项目画面文字和 CONFIG 生成字体"))
+    except (OSError, ValueError) as error:
+        sys.exit(f"字体生成失败：{error}")

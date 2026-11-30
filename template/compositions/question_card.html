@@ -1,0 +1,44 @@
+<template>
+  <script>
+    const CONFIG = {
+      dur: 5.5,
+      lines: [
+        { text: "一个只靠手算和铅笔的年代", at: 0.8 },
+        { text: "是怎么把三个人", at: 2.0 },
+        { text: "送上月球再接回来的？", accent: "送上月球", at: 3.2 },
+      ],
+      cutout: "assets/img/cut_young.png",
+    };
+
+    const stage = document.querySelector('[data-composition-id="question_card"] .stage');
+    stage.classList.add("is-paper");
+    const ground = VOX.mountPaper(stage);
+    const accentAt = CONFIG.lines.findIndex((l) => l.accent);
+    const hot = accentAt >= 0 ? accentAt : CONFIG.lines.length - 1;
+    const sizes = CONFIG.lines.map((l, i) => l.size ?? VOX.fitSize(l.text, i === hot ? 128 : 76));
+    const block = VOX.el("div", "q-block", null, stage);
+    const lines = CONFIG.lines.map((l, i) => {
+      const node = VOX.el("div", "q-line", VOX.accented(l.text, l.accent, "mark"), block);
+      node.style.fontSize = `${sizes[i]}px`;
+      return node;
+    });
+    const person = VOX.mountMedia(stage, CONFIG.cutout, { cls: "cutout shadow-ground" });
+    const box = CONFIG.cutoutBox;
+    if (box) Object.assign(person.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px` });
+    else {
+      const blockBottom = 300 + sizes.reduce((a, b) => a + b, 0) + 0.25 * sizes.slice(1).reduce((a, b) => a + b, 0);
+      Object.assign(person.style, { left: "130px", bottom: "520px", width: "820px", maxHeight: `${1400 - blockBottom - 40}px`, objectFit: "contain", objectPosition: "50% 100%" });
+    }
+
+    const tl = gsap.timeline({ paused: true });
+    VOX.drift(tl, ground, 0, { dur: CONFIG.dur, to: 1.05 });
+    VOX.riseIn(tl, person, Math.max(0, CONFIG.lines[0].at - 0.6));
+    CONFIG.lines.forEach((l, i) => VOX.rackFocus(tl, lines[i], l.at));
+    window.__timelines["question_card"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>#root { position: absolute; inset: 0; overflow: hidden; }</style>
+  <div id="root" data-composition-id="question_card" data-width="1080" data-height="1920">
+    <div class="stage"></div>
+  </div>
+</template>

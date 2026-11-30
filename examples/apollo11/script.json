@@ -1,0 +1,301 @@
+{
+  "title": "最后二十秒",
+  "vo": "assets/audio/vo.wav",
+  "cover": {
+    "bg": "assets/img/bg_earth.jpg",
+    "cutout": "assets/img/cut_aldrin.png",
+    "lines": [
+      {
+        "text": "最后"
+      },
+      {
+        "text": "二十秒",
+        "accent": "二十秒"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "date",
+      "template": "badge_stack",
+      "narration": "1969年7月20日，距离地球三十八万公里，",
+      "config": {
+        "bg": "assets/img/bg_earth.jpg",
+        "rows": [
+          {
+            "text": "1969.7.20",
+            "style": "yellow",
+            "at": "@1969年7月20日"
+          },
+          {
+            "text": "距地球 38 万公里",
+            "style": "black",
+            "at": "@距离地球"
+          }
+        ]
+      }
+    },
+    {
+      "id": "foil",
+      "template": "prop_showcase",
+      "narration": "两个人坐在一台薄得像锡纸的机器里，",
+      "config": {
+        "surface": "dark",
+        "props": [
+          {
+            "img": "assets/img/cut_eagle.png",
+            "box": {
+              "x": 150,
+              "y": 720,
+              "w": 780
+            },
+            "at": 0.2
+          }
+        ],
+        "lines": [
+          {
+            "text": "薄如锡纸",
+            "accent": "锡纸",
+            "size": 130,
+            "at": "@薄得像锡纸"
+          }
+        ],
+        "callout": {
+          "kind": "ellipse",
+          "line": 0,
+          "at": "@锡纸的机器"
+        }
+      }
+    },
+    {
+      "id": "falling",
+      "template": "footage_full",
+      "narration": "正朝月球落下去。",
+      "config": {
+        "video": "assets/img/bg_lm_orbit.jpg",
+        "titleStyle": "plate",
+        "seriousLook": true,
+        "lines": [
+          {
+            "text": "落向月球",
+            "accent": "月球",
+            "at": "@正朝月球"
+          }
+        ]
+      }
+    },
+    {
+      "id": "memory",
+      "template": "data_compare",
+      "narration": "船上的电脑，内存只有4KB，还不如今天手机里的一张照片。",
+      "config": {
+        "variant": "cards",
+        "surface": "paper",
+        "title": "内存对比",
+        "photo": {
+          "img": "assets/img/photo_dsky.jpg"
+        },
+        "items": [
+          {
+            "label": "登月舱导航计算机",
+            "from": 0,
+            "to": 4,
+            "decimals": 0,
+            "unit": " KB",
+            "accent": false,
+            "at": "@内存只有"
+          },
+          {
+            "label": "手机里的一张照片",
+            "from": 0,
+            "to": 3,
+            "decimals": 0,
+            "unit": " MB",
+            "accent": true,
+            "at": "@还不如"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alarm",
+      "template": "title_plate",
+      "narration": "下降途中，警报一次次响起。",
+      "config": {
+        "bg": "assets/img/bg_mcc.jpg",
+        "swap": false,
+        "lines": [
+          {
+            "text": "警报响起",
+            "accent": "警报",
+            "at": "@警报一次次"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decide",
+      "template": "question_card",
+      "narration": "地面只有几秒钟决定：继续，还是放弃。",
+      "config": {
+        "lines": [
+          {
+            "text": "地面只有几秒钟决定",
+            "at": "@地面"
+          },
+          {
+            "text": "继续，",
+            "accent": "继续",
+            "at": "@继续"
+          },
+          {
+            "text": "还是放弃？",
+            "accent": "放弃",
+            "at": "@还是放弃"
+          }
+        ],
+        "cutout": "assets/img/cut_kranz.png"
+      }
+    },
+    {
+      "id": "go",
+      "template": "cutout_behind",
+      "narration": "他们选择了继续。",
+      "config": {
+        "bg": "assets/img/bg_earth.jpg",
+        "cutout": "assets/img/cut_aldrin.png",
+        "cutoutBox": {
+          "x": 260,
+          "y": 755,
+          "w": 560
+        },
+        "lines": [
+          {
+            "text": "继续",
+            "accent": "继续",
+            "at": "@选择了继续"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manual",
+      "template": "photo_card",
+      "narration": "阿姆斯特朗发现，自动导航正把飞船带向一片乱石坑。",
+      "config": {
+        "surface": "paper",
+        "cards": [
+          {
+            "img": "assets/img/photo_armstrong.jpg",
+            "caption": "指令长",
+            "at": "@阿姆斯特朗发现"
+          },
+          {
+            "img": "assets/img/photo_crater.jpg",
+            "caption": "着陆区航拍",
+            "at": "@乱石坑"
+          }
+        ],
+        "tags": [
+          {
+            "text": "阿姆斯特朗",
+            "style": "yellow",
+            "card": 0,
+            "place": "right",
+            "at": "@阿姆斯特朗发现"
+          },
+          {
+            "text": "乱石坑",
+            "style": "black",
+            "card": 1,
+            "place": "corner",
+            "at": "@乱石坑"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hand",
+      "template": "title_plate",
+      "narration": "他接过手动控制，贴着月面又飞了一段。",
+      "config": {
+        "bg": "assets/img/bg_moon.jpg",
+        "swap": false,
+        "lines": [
+          {
+            "text": "手动控制",
+            "accent": "手动",
+            "at": "@手动控制"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel",
+      "template": "footage_square",
+      "narration": "登月舱终于着陆时，剩下的燃料，只够再撑二十多秒。",
+      "config": {
+        "video": "assets/img/sq_lander.jpg",
+        "tags": [
+          {
+            "text": "剩余燃料",
+            "style": "black",
+            "at": "@剩下的燃料"
+          },
+          {
+            "text": "二十多秒",
+            "style": "yellow",
+            "at": "@二十多秒"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv",
+      "template": "title_plate",
+      "narration": "那天，全世界有六亿人守在电视机前。",
+      "config": {
+        "bg": "assets/img/bg_tv.jpg",
+        "swap": false,
+        "lines": [
+          {
+            "text": "六亿人",
+            "accent": "六亿",
+            "at": "@六亿人"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end",
+      "template": "outro",
+      "narration": "人类第一次，站在了另一个世界上。",
+      "config": {
+        "surface": "dark",
+        "bg": "assets/img/bg_aldrin.jpg",
+        "lines": [
+          {
+            "text": "人类第一次，",
+            "accent": "第一次",
+            "at": "@人类第一次"
+          },
+          {
+            "text": "站在了另一个世界上",
+            "accent": "另一个世界",
+            "at": "@站在了"
+          }
+        ],
+        "subtitle": "APOLLO 11 · 1969",
+        "nameAt": 2.2
+      }
+    }
+  ],
+  "bgm": {
+    "path": "assets/audio/bgm_deep_haze.mp3",
+    "title": "Deep Haze",
+    "artist": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100886",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}

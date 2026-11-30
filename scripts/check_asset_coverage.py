@@ -1,7 +1,8 @@
+#!/usr/bin/env -S uv run --with json5
 """Gate: every scene must carry real photographic media, not just SVG line art and text.
 
 Usage:
-    python3 scripts/check_asset_coverage.py <project_root>
+    scripts/check_asset_coverage.py <project_root>
 
 A pure data-chart scene may opt out with `data-asset-exempt="chart"` on its root element,
 but at most 20% of scenes. Exit code 1 if any non-exempt scene has no photo/cutout/footage
@@ -11,16 +12,21 @@ import re
 import sys
 from pathlib import Path
 
+from vox_common import CONFIG, active_scene_config, asset_paths, read_config
+
 MEDIA_EXT = {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm"}
 TEXTURE_PREFIXES = ("grain_", "fx_", "tex_")
-NON_SCENES = {"grain_overlay", "captions"}
+NON_SCENES = {"grain_overlay", "captions", "cover"}
 MAX_EXEMPT_SHARE = 0.20
 
 
 def scene_media(html: str) -> list[str]:
     srcs = re.findall(r'<(?:img|video|source)\b[^>]*\bsrc="([^"]+)"', html)
     srcs += re.findall(r'url\(["\']?([^"\')]+)["\']?\)', html)
-    return [s for s in srcs if Path(s).suffix.lower() in MEDIA_EXT]
+    if CONFIG.search(html):
+        config = active_scene_config(read_config(html))
+        srcs.extend(asset_paths(config))
+    return sorted({src for src in srcs if Path(src).suffix.lower() in MEDIA_EXT})
 
 
 def main(root: Path) -> int:
