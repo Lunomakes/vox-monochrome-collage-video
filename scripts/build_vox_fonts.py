@@ -1,4 +1,4 @@
-"""Build the 3-family web font bundle for a Vox monochrome collage project:
+"""Build the 3-family subset web-font bundle for a Vox monochrome collage project:
 1. VoxSerif (Source Han Serif SC Bold 700 & Heavy 900) — CJK glyphs condensed to 70% horizontal width
 2. ChillDIN (ChillDINGothicVF.ttf) — crisp condensed DIN-style Arabic numerals & symbols for headings/data
 3. AlimamaSub (AlimamaShuHeiTi-Bold.otf) — bold geometric sans for lower-third spoken captions
@@ -80,7 +80,7 @@ def main(out_dir, files):
         print(f"  {dst.name} ({dst.stat().st_size // 1024} KB, {n} CJK @ 70%)")
 
     # 2. ChillDINGothic (寒蝉德黑体) for Arabic numerals & data symbols
-    din_chars = "0123456789.,%+-–—·:/() "
+    din_chars = "0123456789%+,-./:"
     f_din = TTFont(FONT_DIR / "ChillDINGothicVF.ttf")
     do_subset(f_din, din_chars)
     f_din.flavor = "woff2"

@@ -35,8 +35,8 @@ if command -v python3 >/dev/null 2>&1; then
   python3 -c 'import numpy' 2>/dev/null && ok "numpy" || bad "numpy missing" "python3 -m pip install numpy"
 fi
 if command -v uv >/dev/null 2>&1; then
-  uv run --quiet --with fonttools --with brotli python -c 'import fontTools, brotli' 2>/dev/null \
-    && ok "fonttools + brotli (via uv)" || bad "uv cannot provide fonttools/brotli" "run once online: uv run --with fonttools --with brotli python -c 1"
+  uv run --quiet --with fonttools --with brotli --with pillow python -c 'import fontTools, brotli, PIL' 2>/dev/null \
+    && ok "fonttools + brotli + pillow (via uv)" || bad "uv cannot provide fonttools/brotli/pillow" "run once online: uv run --with fonttools --with brotli --with pillow python -c 1"
 fi
 
 echo "Fonts in $FONT_DIR"

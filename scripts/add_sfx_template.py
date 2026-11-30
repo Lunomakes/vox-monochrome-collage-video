@@ -110,9 +110,9 @@ def main():
     sfx = load_sfx_library()
 
     for t in TITLE_POP_TIMES:
-        mix_at(out, sfx["title"], t, gain_db=-16.0)
+        mix_at(out, sfx["title"], t, gain_db=-19.5)
     for t in WHOOSH_TIMES:
-        mix_at(out, sfx["whoosh"], t, gain_db=-17.0)
+        mix_at(out, sfx["whoosh"], t, gain_db=-19.5)
     for key, t, gain_db in ACCENTS:
         mix_at(out, sfx[key], t, gain_db=gain_db)
 
