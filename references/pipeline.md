@@ -19,6 +19,7 @@ uv run --with pillow --with numpy python scripts/grade_assets.py bg \
 
 - 时间字段可以填相对场景起点的秒数，也可填 `"@配音里的词组"`。同一个词在一场里念了多次时，写上相邻的字以指定唯一位置。
 - `title` 用于交付目录和文件名。封面优先用 `cover`，其中 `bg` 是背景照，`cutout` 是透明人物 PNG，`lines` 是一到两行短标题。省略 `cover` 时，流水线尝试从带短标题的静态照片场景生成。
+- 可选 `transition`：切入这一场的转场，`cut`、`paper`、`flash`、`push`、`flicker` 之一，不写则自动分配，见 [场景说明](scenes.md)。
 - `config` 中的对象字段合并，数组整体替换。用相对项目根目录的素材路径，例如 `assets/img/archive.jpg`。
 - 默认将一场里的第一个标题或徽章列为重点。`major: true` 可指定其他重点，`major: false` 可取消。混音按视频时长控制 pop 数量，约 2.5–3 分钟最多 12 个。
 - 字幕采用定稿原文，通常每行 5–13 字。句间切点优先落在实际停顿里。整场少于 5 字时保留短句。Whisper 若将多个字合在一个词项内，该词项内部按字均分时间。

@@ -31,7 +31,7 @@ Then ask your agent: "用 vox-monochrome-collage-video 做一个关于 X 的竖�
 1. **Lock the topic and script**, then supply the voiceover. You record or generate it with any tool; the skill does not do TTS.
 2. **Storyboard approval**: the agent writes `STORYBOARD.md` (narration, template, keyword and asset source per scene) and stops for your approval.
 3. **Assets**: real archives first (e.g. Wikimedia Commons), graded to one silver-gelatin look, matted, with credits recorded.
-4. **Build**: `build_timeline.py` transcribes the voiceover to per-character timestamps, cuts scenes and generates captions (rendered in HTML, no libass needed); `mix_audio.py` adds SFX, ducks the BGM and checks loudness.
+4. **Build**: `build_timeline.py` transcribes the voiceover to per-character timestamps, cuts scenes, adds transitions to about half the cuts (paper sweep, flash, push-in, film flicker) and generates captions (rendered in HTML, no libass needed); `mix_audio.py` adds SFX, ducks the BGM and checks loudness.
 5. **Render**: `render.sh` first enforces the typography rules (Source Han Serif condensed to 70%, digits in ChillDIN, caption style and line breaks) and stops if any fails; then it outputs the film, a web version, and portrait and landscape covers.
 
 ## Contents
@@ -45,7 +45,7 @@ Then ask your agent: "用 vox-monochrome-collage-video 做一个关于 X 的竖�
 | `assets/sfx/` | 7 CC0 sound effects, leading silence trimmed |
 | `assets/font-licenses/` | OFL notices shipped with font subsets (fonts themselves are downloaded by `setup.sh`, not bundled) |
 | `examples/apollo11/` | Full sources of the example film |
-| `tests/` | Alignment and caption-splitting tests |
+| `tests/` | Alignment, caption-splitting, transition and typography tests |
 
 Personal defaults (delivery folder, watermark, your own SFX library) live outside the repo in `~/.config/vox-collage/config.env`; see `references/pipeline.md`.
 

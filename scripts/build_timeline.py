@@ -7,11 +7,12 @@ import tempfile
 from pathlib import Path
 
 from vox_alignment import align, captions, resolve_times, scene_cut, transcript_chars
+from vox_transitions import OVERLAY, SFX, assign, is_paper
 from vox_common import (
     HF, SKILL, active_scene_config, asset_paths, project_args, read_config, update_config, write_json, write_text,
 )
 
-LAYERS = {"captions": 3, "grain_overlay": 2}
+LAYERS = {"captions": 4, "grain_overlay": 3, "transitions": 2}
 SCENES = {
     "title_plate", "badge_stack", "footage_square", "footage_full", "cutout_behind",
     "photo_card", "prop_showcase", "question_card", "data_compare", "diagram", "outro",
@@ -105,7 +106,7 @@ def prepare_covers(project, cover_html, config):
         write_text(folder / "index.html", document)
 
 
-def beats_for(scene, config, start, duration, add_cut):
+def beats_for(scene, config, start, duration, transition):
     template = scene["template"]
     scene_id = scene["id"]
     beats = []
@@ -114,9 +115,11 @@ def beats_for(scene, config, start, duration, add_cut):
         if 0 <= at < duration:
             beats.append({"type": kind, "time": round(start + at, 3), "scene": scene_id, **extra})
 
-    if add_cut:
-        add("cut", 0)
-    if config.get("surface") == "paper" or template in {"question_card", "diagram"}:
+    if transition == "paper":
+        beats.append({"type": "paper", "time": round(max(0, start - 0.28), 3), "scene": scene_id})
+    elif transition:
+        add(SFX.get(transition, "cut"), 0)
+    if transition != "paper" and is_paper({"template": template, "config": config}):
         add("paper", 0)
 
     for key in ("lines", "rows", "tags", "items", "cards", "labels"):
@@ -161,7 +164,7 @@ def host(scene_id, start, end, track=1):
 def make_index(base, hosts, duration):
     base = re.sub(r'(data-composition-id="main"[^>]+data-duration=")[^"]+', rf'\g<1>{duration:.3f}', base)
     audio = (f'      <audio id="{VOICE_TRACK}" class="clip" src="{VOICE_PATH}" data-start="0" '
-             f'data-duration="{duration:.3f}" data-track-index="4" data-track-kind="audio"></audio>')
+             f'data-duration="{duration:.3f}" data-track-index="5" data-track-kind="audio"></audio>')
     return re.sub(r'(?m)^      <div .*data-composition-src=.*\n(?:^      <div .*data-composition-src=.*\n)*',
                   lambda _: "\n".join([*hosts, audio, ""]), base, count=1)
 
@@ -219,6 +222,13 @@ def main(project):
         for previous, current in zip(alignment, alignment[1:])
     ] + [duration]
 
+    htmls = {template: (source / f"{template}.html").read_text() for template in {s["template"] for s in scenes}}
+    plan = [{"id": scene["id"], "template": scene["template"], "transition": scene.get("transition"),
+             "config": merge(read_config(htmls[scene["template"]]), scene["config"]), "span": end - start}
+            for scene, start, end in zip(scenes, edges, edges[1:])]
+    kinds = assign(plan)
+    enters, exits = [None, *kinds], [*kinds, None]
+
     cover_html = (source / "cover.html").read_text()
     generated = {}
     configs = []
@@ -228,8 +238,8 @@ def main(project):
         span = round(end - start, 3)
         if span <= 0:
             raise ValueError(f"{scene_id} 没有可用时长")
-        html = (source / f"{template}.html").read_text()
-        config = merge(read_config(html), scene["config"])
+        html = htmls[template]
+        config = merge(read_config(html), scene["config"]) | {"enter": enters[i], "exit": exits[i]}
         try:
             config = resolve_times(config | {"dur": span}, chars, start, span)
             check_assets(project, active_scene_config(config))
@@ -239,9 +249,10 @@ def main(project):
         configs.append(active_scene_config(config))
         hosts.append(host(scene_id, start, end))
         cue_list.extend(captions(scene["narration"], chars, start, end))
-        beats.extend(beats_for(scene, config, start, span, i > 0))
+        beats.extend(beats_for(scene, config, start, span, enters[i]))
         entries.append({"id": scene_id, "template": template, "start": start, "end": end,
-                        "speech_start": round(chars[0].start, 3), "speech_end": round(chars[-1].end, 3)})
+                        "speech_start": round(chars[0].start, 3), "speech_end": round(chars[-1].end, 3),
+                        "transition": enters[i] or "cut"})
 
     cover = spec.get("cover") or infer_cover(configs)
     if cover:
@@ -251,7 +262,11 @@ def main(project):
 
     for layer, track in LAYERS.items():
         html = (source / f"{layer}.html").read_text()
-        config = {"cues": cue_list} if layer == "captions" else {"total": duration}
+        config = {
+            "captions": {"cues": cue_list},
+            "transitions": {"total": duration, "cuts": [{"at": at, "kind": kind}
+                                                        for at, kind in zip(edges[1:], kinds) if kind in OVERLAY]},
+        }.get(layer, {"total": duration})
         generated[layer] = update_config(html, config)
         hosts.append(host(layer, 0, duration, track))
 

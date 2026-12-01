@@ -36,6 +36,7 @@
     if (frame) tl.fromTo(frame, { opacity: 0, filter: "blur(16px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "power2.out" }, 0);
     CONFIG.lines.forEach((l, i) => VOX.rackFocus(tl, lines[i], l.at));
     tl.fromTo(sign, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, CONFIG.nameAt);
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["outro"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />

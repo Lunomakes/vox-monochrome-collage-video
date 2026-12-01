@@ -35,13 +35,23 @@
 
 `vox.js` 在 `index.html` 里用 `<script src>` 加载，各模板通过全局 `VOX` 调用（latepost-style 的 `lp.js` 已验证此写法）。
 
-切场一律硬切（两期都没有转场特效）；同一场景内节拍之间用元素进出，不用黑场。
+切场以硬切为主，约一半的切点加转场。转场盖在切点前后 0.2–0.5s，不改变切点，由 `build_timeline.py` 自动分配，也可以在 `script.json` 的场景上写 `"transition"` 指定切入这一场的方式：
+
+| 值 | 画面 | 音效 | 自动用在 |
+| :--- | :--- | :--- | :--- |
+| `cut` | 硬切 | `whoosh` | 默认 |
+| `paper` | 撕边罗纹纸从右向左扫过，切点时盖满全屏 | `paper`，提前 `0.28s` | 暗场切到纸面 |
+| `flash` | 2 帧白闪，`0.4s` 褪去 | `shutter` | 切入 `photo_card`、`cutout_behind` |
+| `push` | 上一场末尾 `0.24s` 放大模糊，下一场 `0.32s` 从模糊收清 | `whoosh` | 切入 `title_plate`、`badge_stack`、`question_card`，或纸面切回暗场 |
+| `flicker` | 4–8 帧胶片闪烁：漏光、划痕，切点一帧黑场 | `whoosh` | 切入 `footage_full`、`footage_square` |
+
+自动分配时，除暗场切纸面的 `paper` 外，转场后面的切点一律硬切；同一种转场不连用；任一侧场景短于 `1.2s` 时硬切。同一场景内节拍之间用元素进出，不用黑场。
 
 ### 节拍时间
 
 每个模板顶部有一个 `CONFIG` 对象，只放内容与时间。时间是相对场景起点的秒数，由流水线从配音逐字时间戳生成（关键词出现时刻 − `0.10s`），手写时也只改 `CONFIG`。一个节拍 2.5–5.5s，单个画面静止不超过 5–6s。
 
-## 2. 模板清单（11 个场景 + 3 个全片层）
+## 2. 模板清单（11 个场景 + 4 个全片层）
 
 每个模板 = 一个 `compositions/<name>.html`，CONFIG 区在最上方，下方是不需要改的结构与动画。表面 `surface` 取 `dark`（暗场档案照）或 `paper`（罗纹纸 `tex_ribbed_paper.jpg`）。
 
@@ -124,7 +134,8 @@
 ### 全片层
 
 - **`captions`**：在 HTML 里渲染字幕，不依赖 libass。`AlimamaShuHeiTi-Bold 64px`，白字，`-webkit-text-stroke` 外描边效果用 `paint-order: stroke fill` + `stroke 10px #000`（视觉上等于 Outline 5），投影 `0 2px 0 #000`；单行居中，中心 `y 1512`；每条 5–13 字、无标点。数据来自流水线生成的 `captions.json`（`[{start,end,text}]`），同时导出 `.srt`。
-- **`grain_overlay`**：`compositions/grain_overlay.html` 与 `grain_0..5.png`，`z 20`。
+- **`transitions`**：`compositions/transitions.html`，`z 20`，放 `paper`、`flash`、`flicker` 的画面；`push` 由各场景调用 `VOX.cutMotion` 缩放自己的 `.stage`。
+- **`grain_overlay`**：`compositions/grain_overlay.html` 与 `grain_0..5.png`，`z 30`。
 - **`cover`**：`1080×1440` 与 `1440×1080` 两张，用 05 的字压人物构图：照片背景 + `VoxSerif` 900 `220px` 两行标题 + 人物抠像压住标题下沿，关键字黄色。用 HyperFrames 截单帧导出 PNG。
 
 ## 3. 共用文件

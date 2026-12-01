@@ -31,7 +31,7 @@ cd ~/.claude/skills/vox-monochrome-collage-video && scripts/setup.sh
 1. **选题和文案定稿**，然后提供配音。配音由你自带（自己录，或用任何工具生成），skill 不提供 TTS。
 2. **分镜确认**：agent 写 `STORYBOARD.md`，每场写明旁白、模板、关键词和素材来源，然后停下等你确认。
 3. **素材**：优先真实档案（Wikimedia Commons 等），统一调成银盐黑白并抠图，记录出处。
-4. **生成**：`build_timeline.py` 转写配音拿到逐字时间，自动切场、生成字幕（在 HTML 里渲染，不需要 libass）；`mix_audio.py` 混入音效、BGM 闪避并检查响度。
+4. **生成**：`build_timeline.py` 转写配音拿到逐字时间，自动切场，约一半切点加转场（纸张划过、快门闪白、推近穿入、胶片闪烁），并生成字幕（在 HTML 里渲染，不需要 libass）；`mix_audio.py` 混入音效、BGM 闪避并检查响度。
 5. **渲染**：`render.sh` 先检查排版硬性规则（思源宋体压到 70%、数字用寒蝉德黑体、字幕样式与切分），不通过就停止；通过后输出成片、网页版和竖横两张封面。
 
 ## 内容
@@ -45,7 +45,7 @@ cd ~/.claude/skills/vox-monochrome-collage-video && scripts/setup.sh
 | `assets/sfx/` | 7 个 CC0 音效，开头静音已裁掉 |
 | `assets/font-licenses/` | 字体子集附带的 OFL 声明（字体本身不在仓库里，由 `setup.sh` 下载） |
 | `examples/apollo11/` | 示范片完整源文件 |
-| `tests/` | 对齐与字幕切分测试 |
+| `tests/` | 对齐、字幕切分、转场和排版检查测试 |
 
 个人默认值（交付目录、水印、自带音效库）放在仓库外的 `~/.config/vox-collage/config.env`，见 `references/pipeline.md`。
 

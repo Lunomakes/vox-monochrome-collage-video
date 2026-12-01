@@ -51,6 +51,7 @@
       VOX.drift(tl, cards[i], c.at + 0.42, { dur: CONFIG.dur - c.at - 0.42, to: 1.03 });
     });
     CONFIG.tags.forEach((t, i) => VOX.playBadges(tl, pins[i], [{ ...t, at: t.at + 0.14 }]));
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["photo_card"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />

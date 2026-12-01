@@ -35,7 +35,13 @@ description: Make a vertical 9:16 (1080x1920, 30fps) Vox-style monochrome archiv
 1. **环境**。首次使用时运行 `scripts/setup.sh`。它会逐项询问后再安装依赖和免费字体。
 2. **选题与文案**。和用户定下选题和完整旁白，然后要配音文件。没有配音就停下来等，不要自己合成。
 3. **建工程**：`scripts/new_vox.sh <项目目录>`。把配音放进 `assets/audio/`。
-4. **分镜，然后停下来等确认**。按 `storyboard_template.md` 写 `<项目>/STORYBOARD.md`：每场一行，写明旁白原文、[scenes.md](references/scenes.md) 里的模板、关键词和素材来源，并遵守 [style.md](references/style.md) 的节奏和配额。时间只需粗估（约 4.5 字每秒，或用 `ffmpeg -af silencedetect` 看停顿），精确切点由第 7 步自动对齐。给用户看，等明确同意后再继续；用户事先说过跳过确认的除外。
+4. **分镜，然后停下来等确认**。按 `storyboard_template.md` 写 `<项目>/STORYBOARD.md`：每场一行，写明旁白原文、模板、屏幕大字和一句话素材来源，并遵守 [style.md](references/style.md) 的节奏和配额。时间按约 4.5 字每秒粗估，精确切点由第 7 步自动对齐。给用户看，等明确同意后再继续；用户事先说过跳过确认的除外。
+
+   分镜只是给用户确认的草稿，要省额度：
+   - 只读 `storyboard_template.md`、`style.md`，以及 [scenes.md](references/scenes.md) 第 2 节的模板标题和简介。不看预览图，不读模板源码。
+   - 不搜索、不下载素材，不转写配音。素材列只写检索词或一句话，确认后在第 5 步再找。
+   - 不写构图、动效和素材清单，模板已经决定了构图。
+   - `STORYBOARD.md` 只写一次。回复里只给文件路径和「需要你确认」几条，不要把表格再贴一遍。用户要改时，只改相关的行。
 5. **素材**。按 [assets.md](references/assets.md) 获取、调色、抠图，并记录出处。
 6. **`script.json`**。把分镜表翻译成 `scenes[]`：`narration` 逐字照抄定稿，`config` 只写要覆盖的字段，关键词时间写 `"@词组"`。各模板的字段以项目里 `.vox/templates/<模板>.html` 的 CONFIG 为准。
 7. **生成和检查**：

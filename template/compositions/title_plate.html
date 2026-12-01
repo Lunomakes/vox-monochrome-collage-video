@@ -22,6 +22,7 @@
     const tl = gsap.timeline({ paused: true });
     VOX.drift(tl, plate, 0, { dur: CONFIG.dur, to: 1.07, x: -14, y: -10 });
     VOX.playTitle(tl, box, CONFIG.lines, { swap: CONFIG.swap });
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["title_plate"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />

@@ -1,0 +1,69 @@
+<template>
+  <script>
+    const CONFIG = {
+      total: 10,
+      cuts: [
+        { at: 2.5, kind: "paper" },
+        { at: 5, kind: "flash" },
+        { at: 7.5, kind: "flicker" },
+      ],
+    };
+
+    const FRAME = 1 / 30;
+    const root = document.querySelector('[data-composition-id="transitions"]');
+    const sheet = root.querySelector(".tx-sheet");
+    const flash = root.querySelector(".tx-flash");
+    const leak = root.querySelector(".tx-leak");
+    const dip = root.querySelector(".tx-dip");
+    const scratch = root.querySelector(".tx-scratch");
+
+    const edge = (x, side) => Array.from({ length: 25 }, (_, i) => {
+      const jag = (Math.sin(i * 12.9898 + side * 78.233) * 43758.5453) % 1;
+      return `${x + side * Math.abs(jag) * 26}px ${(i / 24) * 100}%`;
+    });
+    sheet.querySelector(".tx-paper").style.clipPath =
+      `polygon(${[...edge(60, -1), ...edge(1500 - 60, 1).reverse()].join(",")})`;
+
+    gsap.set(sheet, { x: 1120 });
+    const tl = gsap.timeline({ paused: true });
+    const later = { immediateRender: false };
+
+    const play = {
+      paper(at) {
+        tl.fromTo(sheet, { x: 1120, rotation: -2 }, { x: -1540, rotation: 1, duration: 0.56, ease: "power2.inOut", ...later }, at - 0.28);
+      },
+      flash(at) {
+        tl.fromTo(flash, { opacity: 0 }, { opacity: 1, duration: 2 * FRAME, ease: "none", ...later }, at - 2 * FRAME);
+        tl.to(flash, { opacity: 0, duration: 0.4, ease: "power2.out" }, at + FRAME);
+      },
+      flicker(at) {
+        const frames = [[-3, 0.35, 0, 0], [-2, 0, 0.5, 0], [-1, 0.7, 0, 1], [0, 0, 1, 0], [1, 0.5, 0, 1], [2, 0.15, 0, 0], [3, 0, 0.3, 0], [4, 0, 0, 0]];
+        for (const [f, light, dark, line] of frames) {
+          tl.set(leak, { opacity: light }, at + f * FRAME);
+          tl.set(dip, { opacity: dark }, at + f * FRAME);
+          tl.set(scratch, { opacity: line, x: f * 37 }, at + f * FRAME);
+        }
+      },
+    };
+    for (const cut of CONFIG.cuts) play[cut.kind]?.(cut.at);
+    tl.set({}, {}, CONFIG.total);
+    window.__timelines["transitions"] = tl;
+  </script>
+  <link rel="stylesheet" href="assets/vox.css" />
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .tx-sheet { position: absolute; top: -80px; left: 0; width: 1500px; height: 2080px; filter: drop-shadow(-18px 0 22px rgba(0, 0, 0, 0.55)) drop-shadow(18px 0 22px rgba(0, 0, 0, 0.55)); }
+    .tx-paper { position: absolute; inset: 0; background: var(--paper) url("assets/vox/tex_ribbed_paper.jpg") center / cover; }
+    .tx-flash { position: absolute; inset: 0; background: #f6f3ec; opacity: 0; }
+    .tx-leak { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 45% at 22% 30%, rgba(255, 252, 240, 0.95), rgba(255, 252, 240, 0) 70%), radial-gradient(ellipse 55% 40% at 85% 78%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%); mix-blend-mode: screen; opacity: 0; }
+    .tx-dip { position: absolute; inset: 0; background: #050505; opacity: 0; }
+    .tx-scratch { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 31%, rgba(255, 255, 255, 0.55) 31.2%, transparent 31.5%, transparent 68%, rgba(255, 255, 255, 0.35) 68.1%, transparent 68.3%); opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="transitions" data-width="1080" data-height="1920" data-layout-allow-overflow>
+    <div id="tx-sheet" class="tx-sheet" data-layout-allow-overflow><div class="tx-paper"></div></div>
+    <div id="tx-flash" class="tx-flash"></div>
+    <div id="tx-leak" class="tx-leak"></div>
+    <div id="tx-dip" class="tx-dip"></div>
+    <div id="tx-scratch" class="tx-scratch"></div>
+  </div>
+</template>

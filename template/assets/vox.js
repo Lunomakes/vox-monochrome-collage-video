@@ -21,6 +21,11 @@ window.VOX = (() => {
     return tl.fromTo(target, { scale: from, x: 0, y: 0 }, { scale: to, x, y, duration: dur, ease: "none" }, at);
   }
 
+  function cutMotion(tl, stage, { dur, enter, exit }) {
+    if (enter === "push") tl.fromTo(stage, { scale: 1.16, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.32, ease: "power3.out" }, 0);
+    if (exit === "push") tl.fromTo(stage, { scale: 1, filter: "blur(0px)" }, { scale: 1.2, filter: "blur(16px)", duration: 0.24, ease: "power2.in", immediateRender: false }, dur - 0.24);
+  }
+
   function drawStroke(tl, target, at, { dur = 0.6 } = {}) {
     for (const el of els(target)) {
       const len = el.getTotalLength();
@@ -152,5 +157,5 @@ window.VOX = (() => {
     return path;
   }
 
-  return { mountCallout, rackFocus, sweepBadge, riseIn, drift, drawStroke, countUp, textWidth, titleSize, fitSize, isNumeric, el, accented, mountMedia, allowEdge, mountPaper, mountTitle, playTitle, mountBadges, playBadges };
+  return { mountCallout, rackFocus, sweepBadge, riseIn, drift, cutMotion, drawStroke, countUp, textWidth, titleSize, fitSize, isNumeric, el, accented, mountMedia, allowEdge, mountPaper, mountTitle, playTitle, mountBadges, playBadges };
 })();

@@ -52,6 +52,7 @@
     const render = () => orbiter.setAttribute("transform", `rotate(${spin.deg} ${CONFIG.rotate.cx} ${CONFIG.rotate.cy})`);
     render();
     tl.fromTo(spin, { deg: CONFIG.rotate.from }, { deg: CONFIG.rotate.to, duration: CONFIG.rotate.end - CONFIG.rotate.start, ease: "none", onUpdate: render }, CONFIG.rotate.start);
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["diagram"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />

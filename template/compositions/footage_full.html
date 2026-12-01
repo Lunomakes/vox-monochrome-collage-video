@@ -28,6 +28,7 @@
     VOX.drift(tl, plate, 0, { dur: CONFIG.dur, to: 1.05 });
     if (badge) VOX.playBadges(tl, box, rows);
     else VOX.playTitle(tl, box, CONFIG.lines, { swap: CONFIG.swap });
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["footage_full"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />

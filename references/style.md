@@ -41,6 +41,8 @@
 
 ## 动效
 
+转场由流水线自动分配（见 [scenes.md](scenes.md)），只在某个切点确实需要时才在场景上写 `transition`，不要逐场指定。
+
 模板里的动效已调好，新增动效时遵守：
 - 长时间的平移与漂移用连续缓动（`ease: "none"`），不要用 `steps()`。
 - 波形、计数、图表用 GSAP 代理对象的 `onUpdate` 驱动，不要用 `requestAnimationFrame`，否则逐帧渲染会抖。

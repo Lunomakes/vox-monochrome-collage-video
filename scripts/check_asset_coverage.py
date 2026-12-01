@@ -16,7 +16,7 @@ from vox_common import CONFIG, active_scene_config, asset_paths, read_config
 
 MEDIA_EXT = {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm"}
 TEXTURE_PREFIXES = ("grain_", "fx_", "tex_")
-NON_SCENES = {"grain_overlay", "captions", "cover"}
+NON_SCENES = {"grain_overlay", "transitions", "captions", "cover"}
 MAX_EXEMPT_SHARE = 0.20
 
 

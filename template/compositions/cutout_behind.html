@@ -23,6 +23,7 @@
     VOX.drift(tl, plate, 0, { dur: CONFIG.dur, to: 1.06 });
     tl.fromTo(person, { y: 0 }, { y: -16, duration: CONFIG.dur, ease: "none" }, 0);
     VOX.playTitle(tl, box, CONFIG.lines);
+    VOX.cutMotion(tl, stage, CONFIG);
     window.__timelines["cutout_behind"] = tl;
   </script>
   <link rel="stylesheet" href="assets/vox.css" />
