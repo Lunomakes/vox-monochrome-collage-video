@@ -36,13 +36,15 @@ def read_pcm(path, duration=None, loop=False):
     if duration is not None:
         opts += ["-t", duration]
     result = command(["-v", "error", *opts, "-f", "f32le", "-ac", 2, "-ar", RATE, "pipe:1"])
-    return np.frombuffer(result.stdout, dtype="<f4").reshape(-1, 2).copy()
+    return np.frombuffer(result.stdout, dtype="<f4").reshape(-1, 2)
 
 
 def write_pcm(path, signal):
     with wave.open(str(path), "wb") as file:
-        file.setparams((2, 2, RATE, 0, "NONE", "not compressed"))
-        file.writeframes((signal.clip(-1, 1) * 32767).astype("<i2").tobytes())
+        file.setparams((2, 2, RATE, len(signal), "NONE", "not compressed"))
+        for offset in range(0, len(signal), RATE):
+            block = signal[offset:offset + RATE]
+            file.writeframesraw((block.clip(-1, 1) * 32767).astype("<i2").tobytes())
 
 
 def scale_rms(signal, target):
@@ -109,6 +111,7 @@ def main(project):
     size = round(duration * RATE)
     out = np.zeros((size, 2), dtype=np.float32)
     out[:len(voice)] = voice[:size]
+    del voice
 
     folders = [project / "assets/sfx", SKILL / "assets/sfx"]
     custom = setting_values().get("VOX_SFX_DIR")
@@ -124,6 +127,7 @@ def main(project):
             fade = min(RATE, len(music) // 2)
             music[-fade:] *= np.linspace(1, 0, fade)[:, None]
             write_pcm(temp / "bgm.wav", music)
+            del music
             write_pcm(temp / "voice.wav", out)
             ducked = command([
                 "-v", "error", "-i", temp / "bgm.wav", "-i", temp / "voice.wav", "-filter_complex",
@@ -132,6 +136,7 @@ def main(project):
             ]).stdout
             bass = np.frombuffer(ducked, dtype="<f4").reshape(-1, 2)
             out[:len(bass)] += bass
+            del ducked, bass
         else:
             print("未指定 BGM，使用配音和音效")
 
